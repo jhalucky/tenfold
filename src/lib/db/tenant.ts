@@ -1,0 +1,173 @@
+import type { Prisma, PrismaClient } from "@prisma/client";
+
+export type PrismaLike = PrismaClient | Prisma.TransactionClient;
+
+export class TenantScopeError extends Error {
+  constructor(message = "Refusing to run an unscoped or cross-tenant query") {
+    super(message);
+    this.name = "TenantScopeError";
+  }
+}
+
+function asRecord(value: object | undefined): Record<string, unknown> {
+  return { ...(value ?? {}) };
+}
+
+export function scopedWhere(organizationId: string, where?: object) {
+  if (!organizationId) {
+    throw new TenantScopeError("organizationId is required");
+  }
+  const rest = asRecord(where);
+  if (
+    typeof rest.organizationId === "string" &&
+    rest.organizationId !== organizationId
+  ) {
+    throw new TenantScopeError("organization_id cannot be supplied by the caller");
+  }
+  delete rest.organizationId;
+  return { AND: [{ organizationId }, rest] };
+}
+
+export function scopedCreateData<T extends object>(
+  organizationId: string,
+  data: T,
+): T & { organizationId: string } {
+  if (!organizationId) {
+    throw new TenantScopeError("organizationId is required");
+  }
+  const rest = asRecord(data);
+  if (
+    typeof rest.organizationId === "string" &&
+    rest.organizationId !== organizationId
+  ) {
+    throw new TenantScopeError("organization_id cannot be supplied by the caller");
+  }
+  return { ...data, organizationId };
+}
+
+export function getDb(organizationId: string, client: PrismaLike) {
+  if (!organizationId) {
+    throw new TenantScopeError("organizationId is required");
+  }
+
+  return {
+    organizationId,
+    organization: {
+      findCurrent: () =>
+        client.organization.findFirst({ where: { id: organizationId } }),
+      updateCurrent: (data: Prisma.OrganizationUpdateInput) =>
+        client.organization.update({
+          where: { id: organizationId },
+          data,
+        }),
+    },
+    membership: {
+      findMany: (args: Prisma.MembershipFindManyArgs = {}) =>
+        client.membership.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.MembershipFindFirstArgs = {}) =>
+        client.membership.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (data: Omit<Prisma.MembershipUncheckedCreateInput, "organizationId">) =>
+        client.membership.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+    },
+    site: {
+      findMany: (args: Prisma.SiteFindManyArgs = {}) =>
+        client.site.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.SiteFindFirstArgs = {}) =>
+        client.site.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      count: (args: Prisma.SiteCountArgs = {}) =>
+        client.site.count({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (data: Omit<Prisma.SiteUncheckedCreateInput, "organizationId">) =>
+        client.site.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      update: (id: string, data: Prisma.SiteUpdateInput) =>
+        client.site.updateMany({
+          where: scopedWhere(organizationId, { id }),
+          data,
+        }),
+      delete: (id: string) =>
+        client.site.deleteMany({
+          where: scopedWhere(organizationId, { id }),
+        }),
+    },
+    employee: {
+      findMany: (args: Prisma.EmployeeFindManyArgs = {}) =>
+        client.employee.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.EmployeeFindFirstArgs = {}) =>
+        client.employee.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      count: (args: Prisma.EmployeeCountArgs = {}) =>
+        client.employee.count({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (data: Omit<Prisma.EmployeeUncheckedCreateInput, "organizationId">) =>
+        client.employee.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      update: (id: string, data: Prisma.EmployeeUpdateInput) =>
+        client.employee.updateMany({
+          where: scopedWhere(organizationId, { id }),
+          data,
+        }),
+    },
+    assignment: {
+      findMany: (args: Prisma.EmployeeAssignmentFindManyArgs = {}) =>
+        client.employeeAssignment.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.EmployeeAssignmentFindFirstArgs = {}) =>
+        client.employeeAssignment.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (
+        data: Omit<Prisma.EmployeeAssignmentUncheckedCreateInput, "organizationId">,
+      ) =>
+        client.employeeAssignment.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      update: (id: string, data: Prisma.EmployeeAssignmentUpdateInput) =>
+        client.employeeAssignment.updateMany({
+          where: scopedWhere(organizationId, { id }),
+          data,
+        }),
+    },
+    auditLog: {
+      findMany: (args: Prisma.AuditLogFindManyArgs = {}) =>
+        client.auditLog.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (data: Omit<Prisma.AuditLogUncheckedCreateInput, "organizationId">) =>
+        client.auditLog.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+    },
+  };
+}
+
+export type TenantDb = ReturnType<typeof getDb>;

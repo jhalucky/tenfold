@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { can } from "./can";
+
+const orgA = { organizationId: "org-a", role: "OWNER" as const };
+const orgBResource = { organizationId: "org-b" };
+
+describe("can", () => {
+  it("never grants access to another tenant's resource", () => {
+    expect(can(orgA, "employee:read", orgBResource)).toBe(false);
+    expect(can(orgA, "site:delete", orgBResource)).toBe(false);
+  });
+
+  it("lets OWNER manage people and sites in their org", () => {
+    expect(can(orgA, "employee:create", { organizationId: "org-a" })).toBe(
+      true,
+    );
+    expect(can(orgA, "site:delete", { organizationId: "org-a" })).toBe(true);
+  });
+
+  it("lets FINANCE read payroll-adjacent data but not write employees", () => {
+    const finance = { organizationId: "org-a", role: "FINANCE" as const };
+    expect(can(finance, "employee:read")).toBe(true);
+    expect(can(finance, "employee:create")).toBe(false);
+    expect(can(finance, "audit:read")).toBe(true);
+  });
+
+  it("lets SUPERVISOR read but not mutate employees", () => {
+    const supervisor = {
+      organizationId: "org-a",
+      role: "SUPERVISOR" as const,
+    };
+    expect(can(supervisor, "employee:read")).toBe(true);
+    expect(can(supervisor, "employee:update")).toBe(false);
+    expect(can(supervisor, "site:create")).toBe(false);
+  });
+
+  it("lets WORKER do almost nothing on admin resources", () => {
+    const worker = { organizationId: "org-a", role: "WORKER" as const };
+    expect(can(worker, "organization:read")).toBe(true);
+    expect(can(worker, "employee:read")).toBe(false);
+    expect(can(worker, "site:read")).toBe(false);
+  });
+});
