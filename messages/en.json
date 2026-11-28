@@ -1,0 +1,13 @@
+{
+  "Metadata": {
+    "title": "Tenfold",
+    "description": "Attendance to payroll for frontline teams"
+  },
+  "HomePage": {
+    "title": "Tenfold",
+    "tagline": "Attendance to payroll for frontline teams.",
+    "setupHint": "Phase 1 foundation is in progress. Sign up and organization setup come next.",
+    "english": "English",
+    "hindi": "Hindi"
+  }
+}

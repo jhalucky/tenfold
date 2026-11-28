@@ -1,0 +1,169 @@
+// Domain models for Phase 1. Do not migrate until this schema is approved.
+// Overlap exclusion SQL lives in prisma/employee_assignment_no_overlap.sql
+// and must be applied in the first migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  HR_ADMIN
+  FINANCE
+  SUPERVISOR
+  WORKER
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  countryCode String   @default("IN") @map("country_code")
+  currency    String   @default("INR")
+  timezone    String   @default("Asia/Kolkata")
+  locale      String   @default("en")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberships Membership[]
+  sites       Site[]
+  employees   Employee[]
+  assignments EmployeeAssignment[]
+  auditLogs   AuditLog[]
+
+  @@map("organizations")
+}
+
+// Global identity. Tenancy is Membership, not a User.organization_id column.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  memberships Membership[]
+  auditLogs   AuditLog[]   @relation("AuditActor")
+
+  @@map("users")
+}
+
+model Membership {
+  id             String         @id @default(cuid())
+  organizationId String         @map("organization_id")
+  userId         String         @map("user_id")
+  role           MembershipRole
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId, role])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Site {
+  id              String   @id @default(cuid())
+  organizationId  String   @map("organization_id")
+  name            String
+  address         String
+  lat             Decimal  @db.Decimal(9, 6)
+  lng             Decimal  @db.Decimal(9, 6)
+  geofenceRadiusM Int      @map("geofence_radius_m")
+  timezone        String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignments  EmployeeAssignment[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@index([organizationId, name])
+  @@map("sites")
+}
+
+model Employee {
+  id              String         @id @default(cuid())
+  organizationId  String         @map("organization_id")
+  employeeCode    String         @map("employee_code")
+  fullName        String         @map("full_name")
+  phone           String
+  email           String?
+  joinDate        DateTime       @map("join_date") @db.Date
+  status          EmployeeStatus @default(ACTIVE)
+  deletedAt       DateTime?      @map("deleted_at")
+  deletedByUserId String?        @map("deleted_by_user_id")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignments  EmployeeAssignment[]
+
+  @@unique([organizationId, employeeCode])
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, deletedAt])
+  @@map("employees")
+}
+
+model EmployeeAssignment {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  employeeId     String    @map("employee_id")
+  siteId         String    @map("site_id")
+  designation    String
+  effectiveFrom  DateTime  @map("effective_from") @db.Date
+  effectiveTo    DateTime? @map("effective_to") @db.Date
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  site         Site         @relation(fields: [siteId], references: [id], onDelete: Restrict)
+
+  @@unique([id, organizationId])
+  @@index([organizationId, employeeId, effectiveFrom])
+  @@index([organizationId, siteId])
+  @@index([employeeId, effectiveFrom])
+  @@map("employee_assignments")
+}
+
+model AuditLog {
+  id             String      @id @default(cuid())
+  organizationId String      @map("organization_id")
+  actorUserId    String      @map("actor_user_id")
+  action         AuditAction
+  entityType     String      @map("entity_type")
+  entityId       String      @map("entity_id")
+  before         Json?
+  after          Json?
+  ip             String?
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor        User         @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@map("audit_logs")
+}
