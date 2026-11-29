@@ -31,9 +31,9 @@ export function HolidayCalendar({
   }).format(new Date(year, month - 1, 1));
 
   return (
-    <div className="rounded-xl border border-border p-4">
-      <p className="mb-3 font-medium">{monthLabel}</p>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
+    <div className="h-full rounded-2xl border border-border p-6">
+      <p className="mb-5 font-medium">{monthLabel}</p>
+      <div className="grid grid-cols-7 gap-2 text-center text-xs text-muted-foreground">
         {WEEKDAYS.map((day) => (
           <div key={day} className="py-1 font-medium">
             {day}
@@ -44,7 +44,7 @@ export function HolidayCalendar({
             key={`${cell.date ?? "empty"}-${index}`}
             title={cell.name}
             className={cn(
-              "flex min-h-10 flex-col items-center justify-center rounded-md border border-transparent text-sm",
+              "flex min-h-12 flex-col items-center justify-center rounded-md border border-transparent text-sm",
               cell.day ? "text-foreground" : "",
               cell.name ? "border-foreground bg-foreground text-background" : "",
             )}

@@ -1,6 +1,8 @@
 "use server";
 
+import { getLocale } from "next-intl/server";
 import { getTenantUser } from "@/features/auth/server/session";
+import { redirect } from "@/i18n/navigation";
 import { formValue, type ActionState } from "@/lib/form";
 import { getRequestIp } from "@/lib/request";
 import { employeeInputSchema } from "../schema/employee";
@@ -81,6 +83,8 @@ export async function deleteEmployeeAction(formData: FormData): Promise<void> {
     throw new Error("Unauthorized");
   }
   await softDeleteEmployee(user, formValue(formData, "id"), await getRequestIp());
+  const locale = await getLocale();
+  redirect({ href: "/employees?deactivated=1", locale });
 }
 
 export async function importEmployeesAction(

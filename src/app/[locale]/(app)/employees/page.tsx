@@ -29,6 +29,7 @@ export default async function EmployeesPage({
     status: typeof raw.status === "string" ? raw.status : undefined,
     page: typeof raw.page === "string" ? raw.page : undefined,
   };
+  const deactivated = raw.deactivated === "1";
   const canManage = can(user, "employee:create", {
     organizationId: user.organizationId,
   });
@@ -44,6 +45,11 @@ export default async function EmployeesPage({
 
   return (
     <main className="flex flex-col gap-6">
+      {deactivated ? (
+        <p className="rounded-xl border border-border bg-muted px-4 py-3 text-sm">
+          {t("deactivated")}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-medium">{t("title")}</h1>

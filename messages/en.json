@@ -130,6 +130,7 @@
     "create": "Create employee",
     "save": "Save",
     "delete": "Deactivate employee",
+    "deactivated": "Employee deactivated.",
     "assignmentHistory": "Assignment history",
     "current": "current",
     "page": "Page",

@@ -24,31 +24,28 @@ export async function AppShell({
   return (
     <div className="flex min-h-full flex-col bg-background lg:flex-row">
       <aside className="border-b border-border bg-sidebar lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
-        <div className="flex h-full flex-col gap-4 px-4 py-4">
-          <div className="flex items-center gap-3">
-            {organization?.logoPath ? (
-              <img
-                src={organization.logoPath}
-                alt=""
-                className="size-9 rounded-lg border border-border object-cover"
-              />
-            ) : (
-              <BrandLogo className="h-9" />
-            )}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">
-                {organization?.name ?? "Tenfold"}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">{user.role}</p>
-            </div>
-          </div>
+        <div className="flex h-full flex-col gap-6 px-4 py-5">
+          <BrandLogo className="h-9" />
           <NavLinks items={items} />
           <div className="mt-auto">
             <ProfileMenu name={user.name} email={user.email} />
           </div>
         </div>
       </aside>
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex items-center justify-end px-6 pt-6 lg:px-10">
+          {organization?.logoPath ? (
+            <img
+              src={organization.logoPath}
+              alt={organization.name}
+              className="h-10 w-auto max-w-40 object-contain"
+            />
+          ) : null}
+        </div>
+        <div className="w-full flex-1 px-6 pb-10 pt-4 lg:px-10 lg:pt-6">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

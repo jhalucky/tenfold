@@ -77,7 +77,7 @@ export function MonoPie({ slices }: { slices: Slice[] }) {
 
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-      <svg viewBox="0 0 96 96" className="size-36 shrink-0" aria-hidden>
+      <svg viewBox="0 0 96 96" className="size-44 shrink-0" aria-hidden>
         {paths}
       </svg>
       <ul className="flex flex-col gap-1 text-sm">

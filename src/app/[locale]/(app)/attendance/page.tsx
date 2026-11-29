@@ -63,35 +63,33 @@ export default async function AttendancePage({
     .map((day) => ({ date: day.date, name: day.holidayName ?? "" }));
 
   return (
-    <main className="flex flex-col gap-6">
-      <div className="flex items-center gap-3">
+    <main className="flex flex-col gap-10">
+      <div className="flex items-center gap-4">
         <InitialsAvatar name={board.employee.fullName} size="lg" />
         <div>
-          <h1 className="text-2xl font-medium">{t("title")}</h1>
+          <h1 className="text-3xl font-medium">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{board.employee.fullName}</p>
         </div>
       </div>
 
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-border p-4 lg:col-span-1">
-          <p className="mb-3 text-sm text-muted-foreground">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border p-8 xl:col-span-4">
+          <p className="text-sm text-muted-foreground">
             {board.nextType === "IN" ? t("readyIn") : t("readyOut")}
             {board.nextType === "OUT" && board.todayArrival
               ? ` · ${t("since", { time: formatTime(board.todayArrival, board.timeZone) })}`
               : null}
           </p>
           <LiveClock timeZone={board.timeZone} />
-          <div className="mt-4">
-            {canPunch ? <PunchButton nextType={board.nextType} /> : null}
-          </div>
+          {canPunch ? <PunchButton nextType={board.nextType} /> : null}
           {board.lastPunchCoords ? (
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t("lastPunch", board.lastPunchCoords)}
             </p>
           ) : null}
         </div>
-        <div className="rounded-xl border border-border p-4">
-          <p className="mb-3 text-sm font-medium">{t("monthMix")}</p>
+        <div className="rounded-2xl border border-border p-8 xl:col-span-4">
+          <p className="mb-6 text-sm font-medium">{t("monthMix")}</p>
           <MonoPie
             slices={[
               {
@@ -121,7 +119,7 @@ export default async function AttendancePage({
             ]}
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:col-span-4">
           <Stat label={t("thisWeek")} value={formatHours(board.stats.weekHoursMs)} />
           <Stat
             label={t("avgHours")}
@@ -138,8 +136,8 @@ export default async function AttendancePage({
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-1">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+        <div className="xl:col-span-4">
           <HolidayCalendar
             year={year}
             month={month}
@@ -147,8 +145,8 @@ export default async function AttendancePage({
             holidays={holidays}
           />
         </div>
-        <div className="lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-4 xl:col-span-8">
+          <div className="flex items-center justify-between gap-3">
             <Link
               href={`/attendance?year=${prev.year}&month=${prev.month}`}
               className="text-sm underline"
@@ -163,14 +161,14 @@ export default async function AttendancePage({
               {t("next")}
             </Link>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-2xl border border-border">
             <table className="w-full min-w-[36rem] text-left text-sm">
               <thead className="bg-muted">
                 <tr>
-                  <th className="px-3 py-2 font-medium">{t("date")}</th>
-                  <th className="px-3 py-2 font-medium">{t("arrival")}</th>
-                  <th className="px-3 py-2 font-medium">{t("leaving")}</th>
-                  <th className="px-3 py-2 font-medium">{t("hours")}</th>
+                  <th className="px-4 py-3 font-medium">{t("date")}</th>
+                  <th className="px-4 py-3 font-medium">{t("arrival")}</th>
+                  <th className="px-4 py-3 font-medium">{t("leaving")}</th>
+                  <th className="px-4 py-3 font-medium">{t("hours")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -189,7 +187,7 @@ export default async function AttendancePage({
                           : "border-t border-border"
                       }
                     >
-                      <td className="px-3 py-2">
+                      <td className="px-4 py-3">
                         <span className="font-medium">{label}</span>
                         {day.holidayName ? (
                           <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -197,17 +195,17 @@ export default async function AttendancePage({
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-4 py-3">
                         {day.arrival
                           ? formatTime(day.arrival, board.timeZone)
                           : "—"}
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-4 py-3">
                         {day.leaving
                           ? formatTime(day.leaving, board.timeZone)
                           : "—"}
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-4 py-3">
                         {day.hoursLabel}
                         {day.open ? ` ${t("ongoing")}` : ""}
                       </td>
@@ -225,9 +223,9 @@ export default async function AttendancePage({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border p-4">
+    <div className="flex min-h-28 flex-col justify-between rounded-2xl border border-border p-6">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-medium tabular-nums">{value}</p>
+      <p className="text-2xl font-medium tabular-nums">{value}</p>
     </div>
   );
 }
