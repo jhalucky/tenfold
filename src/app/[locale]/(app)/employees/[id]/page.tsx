@@ -4,9 +4,13 @@ import { EmployeeForm } from "@/features/employees/components/employee-form";
 import { deleteEmployeeAction } from "@/features/employees/server/actions";
 import { getEmployee } from "@/features/employees/server/employee-service";
 import { requireTenantUser } from "@/features/auth/server/session";
+import { InviteForm } from "@/features/invites/components/invite-form";
+import { getPendingInvite } from "@/features/invites/server/invite-service";
+import { assignableInviteRoles } from "@/features/invites/schema/invite";
 import { listSites } from "@/features/sites/server/site-service";
 import { formatDateOnly } from "@/lib/dates";
 import { buttonVariants } from "@/components/ui/button";
+import { can } from "@/lib/permissions/can";
 import { cn } from "@/lib/utils";
 
 export default async function EmployeeDetailPage({
@@ -16,10 +20,15 @@ export default async function EmployeeDetailPage({
 }) {
   const { locale, id } = await params;
   const user = await requireTenantUser(locale);
-  const [employee, sites, t] = await Promise.all([
+  const canInvite = can(user, "invite:create", {
+    organizationId: user.organizationId,
+  });
+  const [employee, sites, t, inviteT, pendingInvite] = await Promise.all([
     getEmployee(user, id),
     listSites(user),
     getTranslations("Employees"),
+    getTranslations("Invites"),
+    canInvite ? getPendingInvite(user, id) : Promise.resolve(null),
   ]);
   if (!employee) {
     notFound();
@@ -44,6 +53,22 @@ export default async function EmployeeDetailPage({
           effectiveFrom: current?.effectiveFrom ?? employee.joinDate,
         }}
       />
+      {canInvite ? (
+        <section className="flex flex-col gap-3 rounded-xl border border-border p-4">
+          <h2 className="text-lg font-medium">{inviteT("title")}</h2>
+          <InviteForm
+            employeeId={employee.id}
+            email={employee.email}
+            roles={assignableInviteRoles(user.role)}
+            alreadyHasLogin={Boolean(employee.userId)}
+            pendingUntil={
+              pendingInvite
+                ? pendingInvite.expiresAt.toISOString().slice(0, 10)
+                : null
+            }
+          />
+        </section>
+      ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">{t("assignmentHistory")}</h2>
         <ul className="flex flex-col gap-2 text-sm">

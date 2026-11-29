@@ -34,9 +34,17 @@ export default async function EmployeesPage({
     <main className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-medium">{t("title")}</h1>
-        <Link href="/employees/new" className={cn(buttonVariants())}>
-          {t("add")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/employees/new" className={cn(buttonVariants())}>
+            {t("invite")}
+          </Link>
+          <Link
+            href="/employees/new?roster=1"
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            {t("add")}
+          </Link>
+        </div>
       </div>
       <form className="grid grid-cols-1 gap-3 sm:grid-cols-4" method="get">
         <input
@@ -79,12 +87,13 @@ export default async function EmployeesPage({
               <th className="px-3 py-2 font-medium">{t("site")}</th>
               <th className="px-3 py-2 font-medium">{t("status")}</th>
               <th className="px-3 py-2 font-medium">{t("joinDate")}</th>
+              <th className="px-3 py-2 font-medium">{t("login")}</th>
             </tr>
           </thead>
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td className="px-3 py-6 text-muted-foreground" colSpan={5}>
+                <td className="px-3 py-6 text-muted-foreground" colSpan={6}>
                   {t("empty")}
                 </td>
               </tr>
@@ -104,6 +113,15 @@ export default async function EmployeesPage({
                     {employee.status === "ACTIVE" ? t("active") : t("inactive")}
                   </td>
                   <td className="px-3 py-2">{formatDateOnly(employee.joinDate)}</td>
+                  <td className="px-3 py-2">
+                    {employee.userId ? (
+                      t("hasLogin")
+                    ) : (
+                      <Link href={`/employees/${employee.id}`} className="underline">
+                        {t("invite")}
+                      </Link>
+                    )}
+                  </td>
                 </tr>
               ))
             )}

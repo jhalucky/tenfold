@@ -44,5 +44,14 @@ describe("can", () => {
     expect(can(worker, "attendance:read_team")).toBe(false);
     expect(can(worker, "holiday:read")).toBe(true);
     expect(can(worker, "holiday:manage")).toBe(false);
+    expect(can(worker, "invite:create")).toBe(false);
+  });
+
+  it("lets HR and supervisors invite, not workers", () => {
+    const hr = { organizationId: "org-a", role: "HR_ADMIN" as const };
+    const supervisor = { organizationId: "org-a", role: "SUPERVISOR" as const };
+    expect(can(hr, "invite:create")).toBe(true);
+    expect(can(supervisor, "invite:create")).toBe(true);
+    expect(can(orgA, "invite:create", orgBResource)).toBe(false);
   });
 });

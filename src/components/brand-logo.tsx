@@ -16,13 +16,13 @@ export function BrandLogo({
       {/* Brand lockup must swap with the html.dark class; next/image is not needed for local PNGs. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={compact ? "/brand/mark-light.png" : "/brand/logo-light.png"}
+        src={compact ? "/assets/brand/mark-light.png" : "/assets/brand/logo-light.png"}
         alt="Tenfold"
         className={cn(imgClass, "dark:hidden")}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={compact ? "/brand/mark-dark.png" : "/brand/logo-dark.png"}
+        src={compact ? "/assets/brand/mark-dark.png" : "/assets/brand/logo-dark.png"}
         alt=""
         aria-hidden
         className={cn(imgClass, "hidden dark:block")}

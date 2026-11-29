@@ -86,6 +86,40 @@ describe("getDb", () => {
     ).toThrow(TenantScopeError);
   });
 
+  it("stamps organization_id on invites", async () => {
+    const invite = {
+      findMany: vi.fn().mockResolvedValue([]),
+      create: vi.fn().mockResolvedValue({ id: "inv-1" }),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+    const db = getDb("org-a", { invite } as never);
+
+    await db.invite.create({
+      employeeId: "emp-1",
+      email: "a@b.co",
+      tokenHash: "abc",
+      role: "WORKER",
+      invitedByUserId: "user-1",
+      expiresAt: new Date("2026-01-08T00:00:00.000Z"),
+    });
+    await db.invite.deleteMany({ employeeId: "emp-1", acceptedAt: null });
+
+    expect(invite.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        organizationId: "org-a",
+        employeeId: "emp-1",
+      }),
+    });
+    expect(invite.deleteMany).toHaveBeenCalledWith({
+      where: {
+        AND: [
+          { organizationId: "org-a" },
+          { employeeId: "emp-1", acceptedAt: null },
+        ],
+      },
+    });
+  });
+
   it("stamps organization_id on punches and holidays", async () => {
     const attendancePunch = {
       findMany: vi.fn().mockResolvedValue([]),
