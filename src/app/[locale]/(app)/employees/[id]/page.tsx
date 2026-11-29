@@ -28,7 +28,7 @@ export default async function EmployeeDetailPage({
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-8">
-      <h1 className="text-2xl font-semibold">{employee.fullName}</h1>
+      <h1 className="text-2xl font-medium">{employee.fullName}</h1>
       <EmployeeForm
         sites={sites.map((site) => ({ id: site.id, name: site.name }))}
         employee={{

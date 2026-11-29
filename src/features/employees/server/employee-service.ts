@@ -3,7 +3,7 @@ import type { TenantUser } from "@/features/auth/server/session";
 import { withAudit } from "@/lib/audit/with-audit";
 import { parseDateOnly } from "@/lib/dates";
 import { getTenantDb, prisma } from "@/lib/db";
-import { assertCan } from "@/lib/permissions/can";
+import { assertCan, can, PermissionError } from "@/lib/permissions/can";
 import { hasOverlappingAssignment } from "./assignments";
 import { parseCsv, toCsv } from "./csv";
 import {
@@ -96,6 +96,22 @@ export async function listEmployees(
     pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     query,
   };
+}
+
+export async function listTeamMembers(user: TenantUser) {
+  if (
+    !can(user, "attendance:read_team", { organizationId: user.organizationId }) &&
+    !can(user, "employee:read", { organizationId: user.organizationId })
+  ) {
+    throw new PermissionError();
+  }
+  const db = getTenantDb(user.organizationId);
+  return db.employee.findMany({
+    where: { deletedAt: null, status: "ACTIVE" },
+    include: employeeListInclude,
+    orderBy: { fullName: "asc" },
+    take: 200,
+  }) as Promise<EmployeeListItem[]>;
 }
 
 export async function getEmployee(user: TenantUser, id: string) {

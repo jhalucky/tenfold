@@ -120,13 +120,18 @@ function OrgStep({
         />
       </Field>
       <Field label={t("timezone")} htmlFor="timezone">
-        <input
+        <select
           id="timezone"
           name="timezone"
           required
           defaultValue={organization.timezone}
           className={inputClassName}
-        />
+        >
+          <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
+          <option value="UTC">UTC</option>
+          <option value="Asia/Dubai">Asia/Dubai</option>
+          <option value="Asia/Singapore">Asia/Singapore</option>
+        </select>
       </Field>
       <Field label={t("locale")} htmlFor="locale">
         <select
@@ -293,7 +298,7 @@ function EmployeeStep({
           </Button>
         </div>
       </form>
-      <Link href="/employees" className="text-sm underline">
+      <Link href="/attendance" className="text-sm underline">
         {t("finish")}
       </Link>
     </div>

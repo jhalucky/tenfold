@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: tenfold
       POSTGRES_DB: tenfold
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
       - tenfold_postgres_data:/var/lib/postgresql/data
     healthcheck:

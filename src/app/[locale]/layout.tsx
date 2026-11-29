@@ -2,20 +2,22 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { Geist_Mono, Noto_Sans } from "next/font/google";
+import { Inter, Noto_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
+import { ThemeInitScript } from "@/components/theme-init-script";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const notoSans = Noto_Sans({
-  subsets: ["latin", "devanagari"],
-  variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  weight: ["400", "500", "600"],
 });
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+const notoSans = Noto_Sans({
+  subsets: ["latin", "devanagari"],
+  variable: "--font-noto",
+  weight: ["400", "500", "600"],
 });
 
 type LocaleLayoutProps = {
@@ -54,8 +56,12 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${notoSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${inter.variable} ${notoSans.variable} h-full antialiased`}
     >
+      <head>
+        <ThemeInitScript />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <NextIntlClientProvider messages={messages}>
           {children}

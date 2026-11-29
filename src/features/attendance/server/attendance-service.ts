@@ -1,0 +1,215 @@
+import type { TenantUser } from "@/features/auth/server/session";
+import { withAudit } from "@/lib/audit/with-audit";
+import { formatDateOnly, parseDateOnly } from "@/lib/dates";
+import { getTenantDb } from "@/lib/db";
+import { getRequestIp } from "@/lib/request";
+import { assertCan } from "@/lib/permissions/can";
+import { addMonths, formatHours, localDateKey, monthDateKeys } from "@/lib/time";
+import {
+  firstIn,
+  lastOut,
+  nextPunchType,
+  pairPunches,
+  workedMs,
+} from "./pairs";
+
+export class NeedsSiteError extends Error {
+  constructor() {
+    super("Add a site before using web punch");
+    this.name = "NeedsSiteError";
+  }
+}
+
+export async function ensureSelfEmployee(
+  user: TenantUser,
+  ip: string | null,
+  timeZone: string,
+) {
+  const db = getTenantDb(user.organizationId);
+  const linked = await db.employee.findFirst({
+    where: { userId: user.id, deletedAt: null },
+  });
+  if (linked) {
+    return linked;
+  }
+
+  if (user.email) {
+    const byEmail = await db.employee.findFirst({
+      where: { email: user.email, deletedAt: null },
+    });
+    if (byEmail) {
+      await withAudit(
+        { organizationId: user.organizationId, actorUserId: user.id, ip },
+        async (tx) => {
+          await tx.employee.update(byEmail.id, {
+            userId: user.id,
+          });
+          const after = await tx.employee.findFirst({ where: { id: byEmail.id } });
+          return {
+            result: after ?? byEmail,
+            action: "UPDATE" as const,
+            entityType: "Employee",
+            entityId: byEmail.id,
+            before: byEmail,
+            after,
+          };
+        },
+      );
+      const updated = await db.employee.findFirst({ where: { id: byEmail.id } });
+      if (!updated) {
+        throw new Error("Employee profile missing");
+      }
+      return updated;
+    }
+  }
+
+  const site = await db.site.findFirst({ orderBy: { createdAt: "asc" } });
+  if (!site) {
+    throw new NeedsSiteError();
+  }
+
+  const today = parseDateOnly(localDateKey(new Date(), timeZone));
+  return withAudit(
+    { organizationId: user.organizationId, actorUserId: user.id, ip },
+    async (tx) => {
+      const created = await tx.employee.create({
+        employeeCode: `U-${user.id.slice(-6).toUpperCase()}`,
+        fullName: user.name,
+        phone: "00000000",
+        email: user.email,
+        userId: user.id,
+        joinDate: today,
+        status: "ACTIVE",
+      });
+      await tx.assignment.create({
+        employeeId: created.id,
+        siteId: site.id,
+        designation: user.role === "OWNER" ? "Owner" : "Team member",
+        effectiveFrom: today,
+      });
+      return {
+        result: created,
+        action: "CREATE" as const,
+        entityType: "Employee",
+        entityId: created.id,
+        before: null,
+        after: created,
+      };
+    },
+  );
+}
+
+export async function getPunchBoard(
+  user: TenantUser,
+  year: number,
+  month: number,
+) {
+  assertCan(user, "attendance:read", { organizationId: user.organizationId });
+  const db = getTenantDb(user.organizationId);
+  const organization = await db.organization.findCurrent();
+  if (!organization) {
+    throw new Error("Organization not found");
+  }
+  const timeZone = organization.timezone;
+  const employee = await ensureSelfEmployee(
+    user,
+    await getRequestIp(),
+    timeZone,
+  );
+  const punches = await db.punch.findMany({
+    where: { employeeId: employee.id },
+    orderBy: { punchedAt: "asc" },
+  });
+  const byDay = new Map<string, typeof punches>();
+  for (const punch of punches) {
+    const key = localDateKey(punch.punchedAt, timeZone);
+    const list = byDay.get(key) ?? [];
+    list.push(punch);
+    byDay.set(key, list);
+  }
+  const keys = monthDateKeys(year, month);
+  const next = addMonths(year, month, 1);
+  const holidays = await db.holiday.findMany({
+    where: {
+      date: {
+        gte: parseDateOnly(keys[0] ?? `${year}-01-01`),
+        lt: parseDateOnly(
+          `${next.year}-${String(next.month).padStart(2, "0")}-01`,
+        ),
+      },
+    },
+  });
+  const holidayByDate = new Map(
+    holidays.map((holiday) => [formatDateOnly(holiday.date), holiday.name]),
+  );
+  const todayKey = localDateKey(new Date(), timeZone);
+  const now = new Date();
+  const days = keys.map((date) => {
+    const dayPunches = byDay.get(date) ?? [];
+    const pairs = pairPunches(dayPunches);
+    const isToday = date === todayKey;
+    const countable = isToday ? pairs : pairs.filter((pair) => pair.outAt);
+    const hoursMs = countable.length === 0 ? 0 : workedMs(countable, now);
+    return {
+      date,
+      isToday,
+      arrival: firstIn(pairs),
+      leaving: lastOut(pairs),
+      hoursMs,
+      hoursLabel: pairs.length === 0 ? "—" : formatHours(hoursMs),
+      open: pairs.some((pair) => !pair.outAt),
+      holidayName: holidayByDate.get(date) ?? null,
+    };
+  });
+  const todayPunches = byDay.get(todayKey) ?? [];
+  const todayPairs = pairPunches(todayPunches);
+  return {
+    employee,
+    timeZone,
+    nextType: nextPunchType(todayPunches),
+    todayKey,
+    todayArrival: firstIn(todayPairs),
+    days,
+  };
+}
+
+export async function webPunch(user: TenantUser, ip: string | null) {
+  assertCan(user, "attendance:punch", { organizationId: user.organizationId });
+  const db = getTenantDb(user.organizationId);
+  const organization = await db.organization.findCurrent();
+  if (!organization) {
+    throw new Error("Organization not found");
+  }
+  const employee = await ensureSelfEmployee(user, ip, organization.timezone);
+  const timeZone = organization.timezone;
+
+  return withAudit(
+    { organizationId: user.organizationId, actorUserId: user.id, ip },
+    async (tx) => {
+      const existing = await tx.punch.findMany({
+        where: { employeeId: employee.id },
+        orderBy: { punchedAt: "asc" },
+      });
+      const todayKey = localDateKey(new Date(), timeZone);
+      const todayPunches = existing.filter(
+        (punch) => localDateKey(punch.punchedAt, timeZone) === todayKey,
+      );
+      const type = nextPunchType(todayPunches);
+      const after = await tx.punch.create({
+        employeeId: employee.id,
+        type,
+        punchedAt: new Date(),
+        source: "WEB",
+        ip,
+      });
+      return {
+        result: after,
+        action: "CREATE" as const,
+        entityType: "AttendancePunch",
+        entityId: after.id,
+        before: null,
+        after,
+      };
+    },
+  );
+}

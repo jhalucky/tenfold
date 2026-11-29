@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { isSupportedCountryCode } from "@/countries";
-
-const timeZones = new Set(Intl.supportedValuesOf("timeZone"));
+import { isValidIanaTimeZone } from "@/lib/dates";
 
 export const organizationDetailsSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -14,7 +13,10 @@ export const organizationDetailsSchema = z.object({
     .trim()
     .length(3)
     .regex(/^[A-Z]{3}$/),
-  timezone: z.string().refine((value) => timeZones.has(value), "Unknown timezone"),
+  timezone: z
+    .string()
+    .trim()
+    .refine(isValidIanaTimeZone, "Unknown timezone"),
   locale: z.enum(["en", "hi"]),
 });
 

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { dateRangesOverlap } from "./dates";
+import { dateRangesOverlap, isValidIanaTimeZone } from "./dates";
+
+describe("isValidIanaTimeZone", () => {
+  it("accepts Asia/Kolkata even when ICU lists it as Asia/Calcutta", () => {
+    expect(isValidIanaTimeZone("Asia/Kolkata")).toBe(true);
+    expect(isValidIanaTimeZone("Asia/Calcutta")).toBe(true);
+    expect(isValidIanaTimeZone("not-a-zone")).toBe(false);
+  });
+});
 
 describe("dateRangesOverlap", () => {
   it("allows adjacent [from, to) ranges", () => {

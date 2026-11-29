@@ -12,9 +12,15 @@
     "hindi": "Hindi"
   },
   "Nav": {
+    "punch": "Web punch",
+    "team": "My team",
+    "holidays": "Holidays",
+    "payslips": "Payslips",
     "employees": "Employees",
     "sites": "Sites",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "dark": "Dark",
+    "light": "Light"
   },
   "Auth": {
     "loginTitle": "Log in",
@@ -56,7 +62,7 @@
     "effectiveFrom": "Effective from",
     "addEmployee": "Add employee",
     "employeeAdded": "Employee added. You can add another or finish.",
-    "finish": "Finish and go to employees"
+    "finish": "Finish and go to web punch"
   },
   "Employees": {
     "title": "Employees",
@@ -108,5 +114,54 @@
     "mapDeferred": "Map picker is not included yet. Tell me which free map library to use (Leaflet is the usual choice) and I will add it.",
     "create": "Create site",
     "save": "Save site"
+  },
+  "Attendance": {
+    "title": "Web punch",
+    "punchIn": "Punch in",
+    "punchOut": "Punch out",
+    "readyIn": "You are out. Punch in to start the day.",
+    "readyOut": "You are in. Punch out when you leave.",
+    "date": "Date",
+    "arrival": "Arrival",
+    "leaving": "Leaving",
+    "hours": "Total hours",
+    "ongoing": "(in)",
+    "since": "In since {time}",
+    "needsSite": "Add a site before you can punch in.",
+    "goToSites": "Add a site",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "Team": {
+    "title": "My team",
+    "subtitle": "People in your organization.",
+    "empty": "No teammates yet.",
+    "view": "View profile"
+  },
+  "Holidays": {
+    "title": "Holidays",
+    "hint": "Company holidays. National dates are suggestions — verify against the official gazette.",
+    "empty": "No holidays added yet.",
+    "date": "Date",
+    "name": "Name",
+    "add": "Add holiday",
+    "remove": "Remove",
+    "importNational": "Add Republic Day, Independence Day, Gandhi Jayanti"
+  },
+  "Payslips": {
+    "title": "Payslips",
+    "previous": "Previous",
+    "next": "Next",
+    "workedDays": "{count} days with a punch",
+    "howTitle": "How salary is calculated",
+    "stepPunches": "Punch in and out each day. That is the source of truth.",
+    "stepHours": "Arrival, leaving, and hours are computed in the company timezone.",
+    "stepPayRules": "Shift, overtime, and late rules (not configured yet).",
+    "stepSalary": "Your salary structure: basic, allowances (not configured yet).",
+    "stepStatutory": "Country-pack deductions such as statutory contributions (not configured; rates must be verified against official sources).",
+    "stepNet": "Net pay = earnings minus deductions.",
+    "notConfigured": "This month shows your hours. Money figures appear after pay rules and salary structure are set. We will not invent tax or PF rates.",
+    "needsSite": "Add a site before hours can be calculated.",
+    "goToSites": "Add a site"
   }
 }

@@ -14,19 +14,29 @@ an audit log.
 ```bash
 nvm use
 cp .env.example .env
+# Set AUTH_SECRET: openssl rand -base64 32
 npm install
 npm run db:up
 npx prisma generate
 ```
 
-Do not run database migrations until the Prisma schema in Step 2 is approved.
+Local Postgres is mapped to **host port 5434** so it does not collide with
+other Postgres instances on this machine.
+
+The Prisma schema is in `prisma/schema.prisma`. After the schema is approved:
+
+```bash
+npx prisma migrate dev --name init
+# then apply prisma/employee_assignment_no_overlap.sql in that migration
+```
 
 ```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The app redirects to
-`/en` (Hindi is `/hi`).
+`/en` (Hindi is `/hi`). Sign up creates an organization, owner user, and
+membership in one transaction.
 
 ## Scripts
 

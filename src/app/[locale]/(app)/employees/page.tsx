@@ -33,7 +33,7 @@ export default async function EmployeesPage({
   return (
     <main className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-2xl font-medium">{t("title")}</h1>
         <Link href="/employees/new" className={cn(buttonVariants())}>
           {t("add")}
         </Link>

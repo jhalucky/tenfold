@@ -1,3 +1,13 @@
+export function isValidIanaTimeZone(value: string): boolean {
+  try {
+    // supportedValuesOf() can omit modern aliases (Asia/Kolkata vs Asia/Calcutta).
+    Intl.DateTimeFormat("en-US", { timeZone: value }).format();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function parseDateOnly(value: string): Date {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new Error("Date must be YYYY-MM-DD");

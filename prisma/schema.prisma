@@ -1,6 +1,5 @@
-// Domain models for Phase 1. Do not migrate until this schema is approved.
-// Overlap exclusion SQL lives in prisma/employee_assignment_no_overlap.sql
-// and must be applied in the first migration.
+// Domain models. Overlap exclusion SQL lives in
+// prisma/employee_assignment_no_overlap.sql (applied in the first migration).
 
 generator client {
   provider = "prisma-client-js"
@@ -30,6 +29,15 @@ enum AuditAction {
   DELETE
 }
 
+enum PunchType {
+  IN
+  OUT
+}
+
+enum PunchSource {
+  WEB
+}
+
 model Organization {
   id          String   @id @default(cuid())
   name        String
@@ -44,6 +52,8 @@ model Organization {
   sites       Site[]
   employees   Employee[]
   assignments EmployeeAssignment[]
+  punches     AttendancePunch[]
+  holidays    Holiday[]
   auditLogs   AuditLog[]
 
   @@map("organizations")
@@ -59,6 +69,7 @@ model User {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   memberships Membership[]
+  employee    Employee?
   auditLogs   AuditLog[]   @relation("AuditActor")
 
   @@map("users")
@@ -109,6 +120,7 @@ model Employee {
   fullName        String         @map("full_name")
   phone           String
   email           String?
+  userId          String?        @unique @map("user_id")
   joinDate        DateTime       @map("join_date") @db.Date
   status          EmployeeStatus @default(ACTIVE)
   deletedAt       DateTime?      @map("deleted_at")
@@ -117,7 +129,9 @@ model Employee {
   updatedAt       DateTime       @updatedAt @map("updated_at")
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
   assignments  EmployeeAssignment[]
+  punches      AttendancePunch[]
 
   @@unique([organizationId, employeeCode])
   @@unique([id, organizationId])
@@ -166,4 +180,36 @@ model AuditLog {
   @@index([organizationId, createdAt])
   @@index([organizationId, entityType, entityId])
   @@map("audit_logs")
+}
+
+model AttendancePunch {
+  id             String      @id @default(cuid())
+  organizationId String      @map("organization_id")
+  employeeId     String      @map("employee_id")
+  type           PunchType
+  punchedAt      DateTime    @map("punched_at")
+  source         PunchSource @default(WEB)
+  ip             String?
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([id, organizationId])
+  @@index([organizationId, employeeId, punchedAt])
+  @@map("attendance_punches")
+}
+
+model Holiday {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  date           DateTime @db.Date
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, date])
+  @@index([organizationId, date])
+  @@map("holidays")
 }

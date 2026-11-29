@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AppNav } from "@/components/app-nav";
+import { AppShell } from "@/components/app-shell";
 import { requireTenantUser } from "@/features/auth/server/session";
 
 export default async function AppLayout({
@@ -12,10 +12,5 @@ export default async function AppLayout({
   const { locale } = await params;
   const user = await requireTenantUser(locale);
 
-  return (
-    <>
-      <AppNav user={user} />
-      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</div>
-    </>
-  );
+  return <AppShell user={user}>{children}</AppShell>;
 }

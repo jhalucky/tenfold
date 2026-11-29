@@ -25,6 +25,13 @@ export const actions = [
   "audit:read",
   "member:read",
   "member:create",
+  "attendance:punch",
+  "attendance:read",
+  "attendance:read_team",
+  "holiday:read",
+  "holiday:manage",
+  "payslip:read",
+  "payslip:read_team",
 ] as const;
 
 export type Action = (typeof actions)[number];
@@ -56,6 +63,13 @@ const HR_ADMIN = new Set<Action>([
   "assignment:update",
   "audit:read",
   "member:read",
+  "attendance:punch",
+  "attendance:read",
+  "attendance:read_team",
+  "holiday:read",
+  "holiday:manage",
+  "payslip:read",
+  "payslip:read_team",
 ]);
 
 const FINANCE = new Set<Action>([
@@ -64,6 +78,11 @@ const FINANCE = new Set<Action>([
   "employee:read",
   "assignment:read",
   "audit:read",
+  "attendance:read",
+  "attendance:read_team",
+  "holiday:read",
+  "payslip:read",
+  "payslip:read_team",
 ]);
 
 const SUPERVISOR = new Set<Action>([
@@ -71,9 +90,20 @@ const SUPERVISOR = new Set<Action>([
   "site:read",
   "employee:read",
   "assignment:read",
+  "attendance:punch",
+  "attendance:read",
+  "attendance:read_team",
+  "holiday:read",
+  "payslip:read",
 ]);
 
-const WORKER = new Set<Action>(["organization:read"]);
+const WORKER = new Set<Action>([
+  "organization:read",
+  "attendance:punch",
+  "attendance:read",
+  "holiday:read",
+  "payslip:read",
+]);
 
 const ROLE_PERMISSIONS: Record<MembershipRole, Set<Action>> = {
   OWNER: ALL,

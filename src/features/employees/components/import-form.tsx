@@ -21,6 +21,8 @@ export function ImportForm() {
         <Button type="submit" disabled={pending}>
           {t("import")}
         </Button>
+        {/* File download, not App Router navigation. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a
           href="/api/employees/template"
           className="inline-flex h-8 items-center text-sm underline"

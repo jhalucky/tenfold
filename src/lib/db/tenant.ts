@@ -127,7 +127,10 @@ export function getDb(organizationId: string, client: PrismaLike) {
         client.employee.create({
           data: scopedCreateData(organizationId, data),
         }),
-      update: (id: string, data: Prisma.EmployeeUpdateInput) =>
+      update: (
+        id: string,
+        data: Omit<Prisma.EmployeeUncheckedUpdateManyInput, "organizationId">,
+      ) =>
         client.employee.updateMany({
           where: scopedWhere(organizationId, { id }),
           data,
@@ -154,6 +157,44 @@ export function getDb(organizationId: string, client: PrismaLike) {
         client.employeeAssignment.updateMany({
           where: scopedWhere(organizationId, { id }),
           data,
+        }),
+    },
+    punch: {
+      findMany: (args: Prisma.AttendancePunchFindManyArgs = {}) =>
+        client.attendancePunch.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.AttendancePunchFindFirstArgs = {}) =>
+        client.attendancePunch.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (
+        data: Omit<Prisma.AttendancePunchUncheckedCreateInput, "organizationId">,
+      ) =>
+        client.attendancePunch.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+    },
+    holiday: {
+      findMany: (args: Prisma.HolidayFindManyArgs = {}) =>
+        client.holiday.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.HolidayFindFirstArgs = {}) =>
+        client.holiday.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (data: Omit<Prisma.HolidayUncheckedCreateInput, "organizationId">) =>
+        client.holiday.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      delete: (id: string) =>
+        client.holiday.deleteMany({
+          where: scopedWhere(organizationId, { id }),
         }),
     },
     auditLog: {

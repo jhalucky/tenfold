@@ -15,7 +15,7 @@ export default async function NewEmployeePage({
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("add")}</h1>
+      <h1 className="text-2xl font-medium">{t("add")}</h1>
       <EmployeeForm sites={sites.map((site) => ({ id: site.id, name: site.name }))} />
     </main>
   );

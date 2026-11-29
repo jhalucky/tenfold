@@ -85,4 +85,47 @@ describe("getDb", () => {
       db.site.create({ organizationId: "org-b", name: "Evil" } as never),
     ).toThrow(TenantScopeError);
   });
+
+  it("stamps organization_id on punches and holidays", async () => {
+    const attendancePunch = {
+      findMany: vi.fn().mockResolvedValue([]),
+      create: vi.fn().mockResolvedValue({ id: "punch-1" }),
+    };
+    const holiday = {
+      findMany: vi.fn().mockResolvedValue([]),
+      create: vi.fn().mockResolvedValue({ id: "hol-1" }),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+    const db = getDb("org-a", { attendancePunch, holiday } as never);
+
+    await db.punch.findMany({ where: { employeeId: "emp-1" } });
+    await db.punch.create({
+      employeeId: "emp-1",
+      type: "IN",
+      punchedAt: new Date("2026-01-02T03:30:00.000Z"),
+      source: "WEB",
+      ip: null,
+    });
+    await db.holiday.create({
+      date: new Date("2026-01-26T00:00:00.000Z"),
+      name: "Republic Day",
+    });
+    await db.holiday.delete("hol-1");
+
+    expect(attendancePunch.findMany).toHaveBeenCalledWith({
+      where: { AND: [{ organizationId: "org-a" }, { employeeId: "emp-1" }] },
+    });
+    expect(attendancePunch.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ organizationId: "org-a", type: "IN" }),
+    });
+    expect(holiday.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        organizationId: "org-a",
+        name: "Republic Day",
+      }),
+    });
+    expect(holiday.deleteMany).toHaveBeenCalledWith({
+      where: { AND: [{ organizationId: "org-a" }, { id: "hol-1" }] },
+    });
+  });
 });

@@ -50,7 +50,6 @@ export async function withAudit<T>(
     const beforeJson = redactAuditJson(before);
     const afterJson = redactAuditJson(after);
     await db.auditLog.create({
-      organizationId: actor.organizationId,
       actorUserId: actor.actorUserId,
       action,
       entityType,
