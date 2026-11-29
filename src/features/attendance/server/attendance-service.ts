@@ -4,7 +4,7 @@ import { withAudit } from "@/lib/audit/with-audit";
 import { formatDateOnly, parseDateOnly } from "@/lib/dates";
 import { getTenantDb } from "@/lib/db";
 import { getRequestIp } from "@/lib/request";
-import { assertCan } from "@/lib/permissions/can";
+import { assertCan, can, PermissionError } from "@/lib/permissions/can";
 import { addMonths, formatHours, localDateKey, monthDateKeys } from "@/lib/time";
 import {
   firstIn,
@@ -13,6 +13,7 @@ import {
   pairPunches,
   workedMs,
 } from "./pairs";
+import { attendanceRate, monthAttendanceSlices } from "./stats";
 
 export class NeedsSiteError extends Error {
   constructor() {
@@ -165,6 +166,26 @@ export async function getPunchBoard(
   const todayPunches = byDay.get(todayKey) ?? [];
   const todayPairs = pairPunches(todayPunches);
   const lastPunch = todayPunches.at(-1);
+  const slices = monthAttendanceSlices(
+    days.map((day) => ({
+      date: day.date,
+      holidayName: day.holidayName,
+      hasPunch: Boolean(day.arrival),
+    })),
+    todayKey,
+  );
+  const weekKeys = new Set(
+    [...Array(7)].map((_, index) => {
+      const date = new Date(`${todayKey}T12:00:00.000Z`);
+      date.setUTCDate(date.getUTCDate() - index);
+      return date.toISOString().slice(0, 10);
+    }),
+  );
+  const weekHoursMs = days
+    .filter((day) => weekKeys.has(day.date))
+    .reduce((sum, day) => sum + day.hoursMs, 0);
+  const monthHoursMs = days.reduce((sum, day) => sum + day.hoursMs, 0);
+  const punchedDays = days.filter((day) => day.arrival).length;
   return {
     employee,
     timeZone,
@@ -176,7 +197,69 @@ export async function getPunchBoard(
         ? { lat: lastPunch.lat.toString(), lng: lastPunch.lng.toString() }
         : null,
     days,
+    stats: {
+      slices,
+      attendancePct: attendanceRate(slices),
+      weekHoursMs,
+      monthHoursMs,
+      avgHoursMs: punchedDays === 0 ? 0 : Math.round(monthHoursMs / punchedDays),
+      punchedDays,
+    },
   };
+}
+
+export async function getTeamMonthHours(
+  user: TenantUser,
+  year: number,
+  month: number,
+) {
+  if (
+    !can(user, "attendance:read_team", { organizationId: user.organizationId }) &&
+    !can(user, "employee:read", { organizationId: user.organizationId })
+  ) {
+    throw new PermissionError();
+  }
+  const db = getTenantDb(user.organizationId);
+  const organization = await db.organization.findCurrent();
+  if (!organization) {
+    throw new Error("Organization not found");
+  }
+  const timeZone = organization.timezone;
+  const keys = monthDateKeys(year, month);
+  const start = parseDateOnly(keys[0] ?? `${year}-01-01`);
+  const next = addMonths(year, month, 1);
+  const end = parseDateOnly(
+    `${next.year}-${String(next.month).padStart(2, "0")}-01`,
+  );
+  const punches = await db.punch.findMany({
+    where: {
+      punchedAt: { gte: start, lt: end },
+    },
+    orderBy: { punchedAt: "asc" },
+  });
+  const byEmployee = new Map<string, typeof punches>();
+  for (const punch of punches) {
+    const list = byEmployee.get(punch.employeeId) ?? [];
+    list.push(punch);
+    byEmployee.set(punch.employeeId, list);
+  }
+  const now = new Date();
+  const hours = new Map<string, number>();
+  for (const [employeeId, list] of byEmployee) {
+    let ms = 0;
+    const byDay = new Map<string, typeof list>();
+    for (const punch of list) {
+      const key = localDateKey(punch.punchedAt, timeZone);
+      const dayList = byDay.get(key) ?? [];
+      dayList.push(punch);
+      byDay.set(key, dayList);
+    }
+    for (const dayPunches of byDay.values()) {
+      ms += workedMs(pairPunches(dayPunches), now);
+    }
+    hours.set(employeeId, ms);
+  }
+  return hours;
 }
 
 export async function webPunch(

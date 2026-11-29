@@ -34,7 +34,7 @@ export function PunchButton({ nextType }: { nextType: "IN" | "OUT" }) {
 
   return (
     <form action={submit} className="flex flex-col gap-2">
-      <Button type="submit" disabled={pending || locating} size="lg">
+      <Button type="submit" disabled={pending || locating} size="lg" className="h-11 w-full">
         {locating
           ? locT("locating")
           : nextType === "IN"

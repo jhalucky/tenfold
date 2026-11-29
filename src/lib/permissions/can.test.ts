@@ -34,14 +34,15 @@ describe("can", () => {
     expect(can(supervisor, "site:create")).toBe(false);
   });
 
-  it("lets WORKER punch and see their own pay-adjacent data, not the whole roster", () => {
+  it("lets WORKER punch, see the org directory, and not mutate people", () => {
     const worker = { organizationId: "org-a", role: "WORKER" as const };
     expect(can(worker, "organization:read")).toBe(true);
     expect(can(worker, "attendance:punch")).toBe(true);
     expect(can(worker, "payslip:read")).toBe(true);
-    expect(can(worker, "employee:read")).toBe(false);
+    expect(can(worker, "employee:read")).toBe(true);
+    expect(can(worker, "employee:update")).toBe(false);
     expect(can(worker, "site:read")).toBe(false);
-    expect(can(worker, "attendance:read_team")).toBe(false);
+    expect(can(worker, "attendance:read_team")).toBe(true);
     expect(can(worker, "holiday:read")).toBe(true);
     expect(can(worker, "holiday:manage")).toBe(false);
     expect(can(worker, "invite:create")).toBe(false);

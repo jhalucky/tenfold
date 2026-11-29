@@ -5,6 +5,7 @@ export const signUpSchema = z.object({
   email: z.email(),
   password: z.string().min(8).max(200),
   organizationName: z.string().trim().min(1).max(200),
+  teams: z.string().optional().default(""),
 });
 
 export const loginSchema = z.object({

@@ -18,6 +18,7 @@
     "payslips": "Payslips",
     "employees": "Employees",
     "sites": "Sites",
+    "organization": "Organization",
     "signOut": "Sign out",
     "dark": "Dark",
     "light": "Light"
@@ -34,7 +35,12 @@
     "hasAccount": "Already have an account?",
     "noAccount": "New here?",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "logo": "Organization logo (optional)",
+    "logoHint": "PNG, JPEG, or WebP, up to 1 MB.",
+    "teams": "Teams (optional)",
+    "teamsPlaceholder": "HR, Development, Marketing",
+    "teamsHint": "Comma-separated. You can add these later."
   },
   "Location": {
     "lat": "Latitude",
@@ -75,7 +81,9 @@
     "effectiveFrom": "Effective from",
     "addEmployee": "Add employee",
     "employeeAdded": "Employee added. You can add another or finish.",
-    "finish": "Finish and go to web punch"
+    "finish": "Finish and go to web punch",
+    "team": "Team (optional)",
+    "noTeam": "No team"
   },
   "Employees": {
     "title": "Employees",
@@ -115,7 +123,11 @@
     "hasLogin": "Has login",
     "invite": "Invite",
     "addWithoutInvite": "Add to roster without a login",
-    "rosterHint": "Use this only if they will not log in yet. For a login, send an invite instead."
+    "rosterHint": "Use this only if they will not log in yet. For a login, send an invite instead.",
+    "team": "Team",
+    "noTeam": "No team",
+    "allTeams": "All teams",
+    "teamsLine": "Teams: {teams}"
   },
   "Invites": {
     "title": "Invite to Tenfold",
@@ -182,13 +194,27 @@
     "goToSites": "Add a site",
     "previous": "Previous",
     "next": "Next",
-    "lastPunch": "Last punch at {lat}, {lng}"
+    "lastPunch": "Last punch at {lat}, {lng}",
+    "monthMix": "This month",
+    "present": "Present",
+    "holiday": "Holiday",
+    "absent": "No punch",
+    "remaining": "Upcoming",
+    "thisWeek": "Hours this week",
+    "avgHours": "Avg hours / day",
+    "attendancePct": "Attendance",
+    "monthHours": "Hours this month"
   },
   "Team": {
     "title": "My team",
     "subtitle": "People in your organization.",
     "empty": "No teammates yet.",
-    "view": "View profile"
+    "view": "View profile",
+    "people": "People",
+    "avgHours": "Avg hours this month",
+    "monthHours": "Team hours this month",
+    "unassigned": "No current assignment",
+    "hoursThisMonth": "Hours this month"
   },
   "Holidays": {
     "title": "Holidays",
@@ -198,7 +224,31 @@
     "name": "Name",
     "add": "Add holiday",
     "remove": "Remove",
-    "importNational": "Add Republic Day, Independence Day, Gandhi Jayanti"
+    "importNational": "Add Republic Day, Independence Day, Gandhi Jayanti",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "Organization": {
+    "name": "Organization name",
+    "logo": "Logo",
+    "logoHint": "PNG, JPEG, or WebP, up to 1 MB.",
+    "teams": "Teams",
+    "teamsPlaceholder": "HR, Development, Marketing",
+    "teamsHint": "Optional. Comma-separated names, shown on the employees directory.",
+    "country": "Country",
+    "currency": "Currency",
+    "timezone": "Timezone",
+    "locale": "Language",
+    "save": "Save organization",
+    "saved": "Saved.",
+    "people": "People",
+    "teamsCount": "Teams",
+    "sitesCount": "Sites",
+    "role": "Your role",
+    "noTeams": "No teams yet.",
+    "editTitle": "Edit organization",
+    "editHint": "Owners and HR can change the name, logo, teams, and locale settings here.",
+    "readOnly": "Ask an owner or HR admin to change organization details."
   },
   "Payslips": {
     "title": "Payslips",

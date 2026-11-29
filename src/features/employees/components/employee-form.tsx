@@ -10,6 +10,7 @@ import { formatDateOnly } from "@/lib/dates";
 import { createEmployeeAction, updateEmployeeAction } from "../server/actions";
 
 type SiteOption = { id: string; name: string };
+type TeamOption = { id: string; name: string };
 
 type EmployeeValues = {
   id?: string;
@@ -22,14 +23,17 @@ type EmployeeValues = {
   siteId: string;
   designation: string;
   effectiveFrom: Date | string;
+  teamId?: string | null;
 };
 
 export function EmployeeForm({
   employee,
   sites,
+  teams,
 }: {
   employee?: EmployeeValues;
   sites: SiteOption[];
+  teams: TeamOption[];
 }) {
   const t = useTranslations("Employees");
   const router = useRouter();
@@ -105,6 +109,23 @@ export function EmployeeForm({
           <option value="INACTIVE">{t("inactive")}</option>
         </select>
       </Field>
+      {teams.length > 0 ? (
+        <Field label={t("team")} htmlFor="teamId">
+          <select
+            id="teamId"
+            name="teamId"
+            defaultValue={employee?.teamId ?? ""}
+            className={inputClassName}
+          >
+            <option value="">{t("noTeam")}</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
       <Field label={t("site")} htmlFor="siteId">
         <select
           id="siteId"

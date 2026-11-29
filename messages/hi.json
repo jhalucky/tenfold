@@ -18,6 +18,7 @@
     "payslips": "पेस्लिप",
     "employees": "कर्मचारी",
     "sites": "साइटें",
+    "organization": "संगठन",
     "signOut": "साइन आउट",
     "dark": "डार्क",
     "light": "लाइट"
@@ -34,7 +35,12 @@
     "hasAccount": "पहले से खाता है?",
     "noAccount": "नए हैं?",
     "showPassword": "पासवर्ड दिखाएँ",
-    "hidePassword": "पासवर्ड छिपाएँ"
+    "hidePassword": "पासवर्ड छिपाएँ",
+    "logo": "संगठन लोगो (वैकल्पिक)",
+    "logoHint": "PNG, JPEG या WebP, अधिकतम 1 MB.",
+    "teams": "टीमें (वैकल्पिक)",
+    "teamsPlaceholder": "HR, Development, Marketing",
+    "teamsHint": "कॉमा से अलग करें। बाद में भी जोड़ सकते हैं।"
   },
   "Location": {
     "lat": "अक्षांश",
@@ -75,7 +81,9 @@
     "effectiveFrom": "प्रभावी तिथि",
     "addEmployee": "कर्मचारी जोड़ें",
     "employeeAdded": "कर्मचारी जुड़ गया। आप और जोड़ सकते हैं या समाप्त कर सकते हैं।",
-    "finish": "समाप्त करें और वेब पंच पर जाएँ"
+    "finish": "समाप्त करें और वेब पंच पर जाएँ",
+    "team": "टीम (वैकल्पिक)",
+    "noTeam": "कोई टीम नहीं"
   },
   "Employees": {
     "title": "कर्मचारी",
@@ -115,7 +123,11 @@
     "hasLogin": "लॉगिन है",
     "invite": "आमंत्रित करें",
     "addWithoutInvite": "बिना लॉगिन के रोस्टर में जोड़ें",
-    "rosterHint": "तभी इस्तेमाल करें जब वे अभी लॉगिन नहीं करेंगे। लॉगिन के लिए आमंत्रण भेजें।"
+    "rosterHint": "तभी इस्तेमाल करें जब वे अभी लॉगिन नहीं करेंगे। लॉगिन के लिए आमंत्रण भेजें।",
+    "team": "टीम",
+    "noTeam": "कोई टीम नहीं",
+    "allTeams": "सभी टीमें",
+    "teamsLine": "टीमें: {teams}"
   },
   "Invites": {
     "title": "Tenfold पर आमंत्रित करें",
@@ -182,13 +194,27 @@
     "goToSites": "साइट जोड़ें",
     "previous": "पिछला",
     "next": "अगला",
-    "lastPunch": "पिछला पंच {lat}, {lng} पर"
+    "lastPunch": "पिछला पंच {lat}, {lng} पर",
+    "monthMix": "इस महीने",
+    "present": "उपस्थित",
+    "holiday": "छुट्टी",
+    "absent": "पंच नहीं",
+    "remaining": "बाकी दिन",
+    "thisWeek": "इस सप्ताह के घंटे",
+    "avgHours": "औसत घंटे / दिन",
+    "attendancePct": "उपस्थिति",
+    "monthHours": "इस महीने के घंटे"
   },
   "Team": {
     "title": "मेरी टीम",
     "subtitle": "आपके संगठन के लोग।",
     "empty": "अभी कोई टीम सदस्य नहीं।",
-    "view": "प्रोफ़ाइल देखें"
+    "view": "प्रोफ़ाइल देखें",
+    "people": "लोग",
+    "avgHours": "इस महीने औसत घंटे",
+    "monthHours": "टीम के घंटे इस महीने",
+    "unassigned": "कोई वर्तमान असाइनमेंट नहीं",
+    "hoursThisMonth": "इस महीने के घंटे"
   },
   "Holidays": {
     "title": "छुट्टियाँ",
@@ -198,7 +224,31 @@
     "name": "नाम",
     "add": "छुट्टी जोड़ें",
     "remove": "हटाएँ",
-    "importNational": "गणतंत्र दिवस, स्वतंत्रता दिवस, गाँधी जयंती जोड़ें"
+    "importNational": "गणतंत्र दिवस, स्वतंत्रता दिवस, गाँधी जयंती जोड़ें",
+    "previous": "पिछला",
+    "next": "अगला"
+  },
+  "Organization": {
+    "name": "संगठन का नाम",
+    "logo": "लोगो",
+    "logoHint": "PNG, JPEG या WebP, अधिकतम 1 MB.",
+    "teams": "टीमें",
+    "teamsPlaceholder": "HR, Development, Marketing",
+    "teamsHint": "वैकल्पिक। कॉमा से अलग नाम, कर्मचारी पृष्ठ पर दिखेंगे।",
+    "country": "देश",
+    "currency": "मुद्रा",
+    "timezone": "समय क्षेत्र",
+    "locale": "भाषा",
+    "save": "संगठन सहेजें",
+    "saved": "सहेज लिया।",
+    "people": "लोग",
+    "teamsCount": "टीमें",
+    "sitesCount": "साइटें",
+    "role": "आपकी भूमिका",
+    "noTeams": "अभी कोई टीम नहीं।",
+    "editTitle": "संगठन संपादित करें",
+    "editHint": "मालिक और HR यहाँ नाम, लोगो, टीमें और भाषा सेटिंग बदल सकते हैं।",
+    "readOnly": "संगठन विवरण बदलने के लिए मालिक या HR से कहें।"
   },
   "Payslips": {
     "title": "पेस्लिप",

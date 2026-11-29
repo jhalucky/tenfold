@@ -7,13 +7,21 @@ export const NAV_ITEMS = [
     key: "team",
     actions: ["attendance:read_team", "employee:read"],
   },
+  { href: "/employees", key: "employees", actions: ["employee:read"] },
   { href: "/holidays", key: "holidays", actions: ["holiday:read"] },
   { href: "/payslips", key: "payslips", actions: ["payslip:read"] },
-  { href: "/employees", key: "employees", actions: ["employee:read"] },
+  { href: "/organization", key: "organization", actions: ["organization:read"] },
   { href: "/sites", key: "sites", actions: ["site:read"] },
 ] as const satisfies ReadonlyArray<{
   href: string;
-  key: "punch" | "team" | "holidays" | "payslips" | "employees" | "sites";
+  key:
+    | "punch"
+    | "team"
+    | "employees"
+    | "holidays"
+    | "payslips"
+    | "organization"
+    | "sites";
   actions: readonly Action[];
 }>;
 

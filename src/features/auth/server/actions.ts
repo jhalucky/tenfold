@@ -26,11 +26,15 @@ export async function signUpAction(
       email: formValue(formData, "email"),
       password: formValue(formData, "password"),
       organizationName: formValue(formData, "organizationName"),
+      teams: formValue(formData, "teams"),
     });
     if (!parsed.success) {
       return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
     }
-    await signUp(parsed.data, ip);
+    const logo = formData.get("logo");
+    await signUp(parsed.data, ip, {
+      logo: logo instanceof File ? logo : null,
+    });
     const locale = formValue(formData, "locale") || "en";
     await signIn("credentials", {
       email: parsed.data.email,

@@ -17,11 +17,16 @@ export const employeeInputSchema = z.object({
   siteId: z.string().min(1),
   designation: z.string().trim().min(1).max(100),
   effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  teamId: z
+    .string()
+    .optional()
+    .transform((value) => (value ? value : null)),
 });
 
 export const employeeListQuerySchema = z.object({
   q: z.string().trim().optional().default(""),
   siteId: z.string().optional().default(""),
+  teamId: z.string().optional().default(""),
   status: z.enum(["ACTIVE", "INACTIVE", ""]).optional().default(""),
   page: z.coerce.number().int().min(1).default(1),
 });

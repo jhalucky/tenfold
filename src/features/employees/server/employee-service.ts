@@ -17,6 +17,7 @@ import {
 const PAGE_SIZE = 20;
 
 const employeeListInclude = {
+  team: true,
   assignments: {
     where: { effectiveTo: null },
     include: { site: true },
@@ -25,6 +26,7 @@ const employeeListInclude = {
 } satisfies Prisma.EmployeeInclude;
 
 const employeeDetailInclude = {
+  team: true,
   assignments: {
     include: { site: true },
     orderBy: { effectiveFrom: "desc" },
@@ -47,6 +49,7 @@ export async function listEmployees(
   const query = employeeListQuerySchema.parse({
     q: rawQuery.q,
     siteId: rawQuery.siteId,
+    teamId: rawQuery.teamId,
     status: rawQuery.status,
     page: rawQuery.page,
   });
@@ -65,6 +68,7 @@ export async function listEmployees(
           },
         }
       : {}),
+    ...(query.teamId ? { teamId: query.teamId } : {}),
     ...(query.q
       ? {
           OR: [
@@ -136,11 +140,15 @@ export async function createEmployee(
       { organizationId: user.organizationId, actorUserId: user.id, ip },
       async (db) => {
         await assertSiteInOrg(db, input.siteId);
+        if (input.teamId) {
+          await assertTeamInOrg(db, input.teamId);
+        }
         const after = await db.employee.create({
           employeeCode: input.employeeCode,
           fullName: input.fullName,
           phone: input.phone,
           email: input.email,
+          teamId: input.teamId,
           joinDate: parseDateOnly(input.joinDate),
           status: input.status,
         });
@@ -179,11 +187,15 @@ export async function updateEmployee(
         if (!before) {
           throw new Error("Employee not found");
         }
+        if (input.teamId) {
+          await assertTeamInOrg(db, input.teamId);
+        }
         await db.employee.update(id, {
           employeeCode: input.employeeCode,
           fullName: input.fullName,
           phone: input.phone,
           email: input.email,
+          teamId: input.teamId,
           joinDate: parseDateOnly(input.joinDate),
           status: input.status,
         });
@@ -319,6 +331,16 @@ export async function importEmployeesCsv(
   });
 
   return { ok: true as const, imported: valid.length };
+}
+
+async function assertTeamInOrg(
+  db: ReturnType<typeof getTenantDb>,
+  teamId: string,
+) {
+  const team = await db.team.findFirst({ where: { id: teamId } });
+  if (!team) {
+    throw new Error("Team not found");
+  }
 }
 
 async function assertSiteInOrg(

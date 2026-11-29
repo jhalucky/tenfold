@@ -26,6 +26,7 @@ function readEmployeeForm(formData: FormData) {
     siteId: formValue(formData, "siteId"),
     designation: formValue(formData, "designation"),
     effectiveFrom: formValue(formData, "effectiveFrom"),
+    teamId: formValue(formData, "teamId"),
   });
 }
 

@@ -135,6 +135,34 @@ export function getDb(organizationId: string, client: PrismaLike) {
           where: scopedWhere(organizationId, { id }),
           data,
         }),
+      updateMany: (
+        where: object,
+        data: Omit<Prisma.EmployeeUncheckedUpdateManyInput, "organizationId">,
+      ) =>
+        client.employee.updateMany({
+          where: scopedWhere(organizationId, where),
+          data,
+        }),
+    },
+    team: {
+      findMany: (args: Prisma.TeamFindManyArgs = {}) =>
+        client.team.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.TeamFindFirstArgs = {}) =>
+        client.team.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (data: Omit<Prisma.TeamUncheckedCreateInput, "organizationId">) =>
+        client.team.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      delete: (id: string) =>
+        client.team.deleteMany({
+          where: scopedWhere(organizationId, { id }),
+        }),
     },
     assignment: {
       findMany: (args: Prisma.EmployeeAssignmentFindManyArgs = {}) =>

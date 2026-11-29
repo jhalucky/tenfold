@@ -45,11 +45,13 @@ model Organization {
   currency    String   @default("INR")
   timezone    String   @default("Asia/Kolkata")
   locale      String   @default("en")
+  logoPath    String?  @map("logo_path")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   memberships Membership[]
   sites       Site[]
+  teams       Team[]
   employees   Employee[]
   assignments EmployeeAssignment[]
   punches     AttendancePunch[]
@@ -58,6 +60,21 @@ model Organization {
   auditLogs   AuditLog[]
 
   @@map("organizations")
+}
+
+model Team {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employees    Employee[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("teams")
 }
 
 // Global identity. Tenancy is Membership, not a User.organization_id column.
@@ -122,6 +139,7 @@ model Employee {
   fullName        String         @map("full_name")
   phone           String
   email           String?
+  teamId          String?        @map("team_id")
   userId          String?        @unique @map("user_id")
   joinDate        DateTime       @map("join_date") @db.Date
   status          EmployeeStatus @default(ACTIVE)
@@ -131,6 +149,7 @@ model Employee {
   updatedAt       DateTime       @updatedAt @map("updated_at")
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team?                @relation(fields: [teamId], references: [id], onDelete: SetNull)
   user         User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
   assignments  EmployeeAssignment[]
   punches      AttendancePunch[]

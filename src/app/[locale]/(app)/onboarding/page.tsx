@@ -17,7 +17,10 @@ export default async function OnboardingPage({
     redirect({ href: "/login", locale });
     throw new Error("Organization missing");
   }
-  const sites = await db.site.findMany({ orderBy: { name: "asc" } });
+  const [sites, teams] = await Promise.all([
+    db.site.findMany({ orderBy: { name: "asc" } }),
+    db.team.findMany({ orderBy: { name: "asc" } }),
+  ]);
   const t = await getTranslations("Onboarding");
 
   return (
@@ -30,8 +33,11 @@ export default async function OnboardingPage({
           currency: organization.currency,
           timezone: organization.timezone,
           locale: organization.locale,
+          logoPath: organization.logoPath,
+          teams: teams.map((team) => team.name).join(", "),
         }}
         sites={sites.map((site) => ({ id: site.id, name: site.name }))}
+        teams={teams.map((team) => ({ id: team.id, name: team.name }))}
       />
     </main>
   );

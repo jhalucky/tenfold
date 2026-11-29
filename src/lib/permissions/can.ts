@@ -103,8 +103,10 @@ const SUPERVISOR = new Set<Action>([
 
 const WORKER = new Set<Action>([
   "organization:read",
+  "employee:read",
   "attendance:punch",
   "attendance:read",
+  "attendance:read_team",
   "holiday:read",
   "payslip:read",
 ]);

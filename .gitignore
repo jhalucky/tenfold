@@ -47,3 +47,7 @@ next-env.d.ts
 
 # prisma (only if a custom generator output is used later)
 /src/generated/prisma
+
+# uploaded org logos
+/public/uploads/orgs/*
+!/public/uploads/orgs/.gitkeep

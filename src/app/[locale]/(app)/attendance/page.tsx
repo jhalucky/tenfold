@@ -5,9 +5,13 @@ import {
   NeedsSiteError,
 } from "@/features/attendance/server/attendance-service";
 import { requireTenantUser } from "@/features/auth/server/session";
+import { HolidayCalendar } from "@/components/holiday-calendar";
+import { InitialsAvatar } from "@/components/initials-avatar";
+import { LiveClock } from "@/components/live-clock";
+import { MonoPie } from "@/components/mono-pie";
 import { Link } from "@/i18n/navigation";
 import { can } from "@/lib/permissions/can";
-import { addMonths, formatTime } from "@/lib/time";
+import { addMonths, formatHours, formatTime } from "@/lib/time";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -53,92 +57,177 @@ export default async function AttendancePage({
   const canPunch = can(user, "attendance:punch", {
     organizationId: user.organizationId,
   });
+  const { slices } = board.stats;
+  const holidays = board.days
+    .filter((day) => day.holidayName)
+    .map((day) => ({ date: day.date, name: day.holidayName ?? "" }));
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-medium">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{board.employee.fullName}</p>
+      <div className="flex items-center gap-3">
+        <InitialsAvatar name={board.employee.fullName} size="lg" />
+        <div>
+          <h1 className="text-2xl font-medium">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">{board.employee.fullName}</p>
+        </div>
       </div>
-      <section className="rounded-xl border border-border p-4">
-        <p className="mb-3 text-sm text-muted-foreground">
-          {board.nextType === "IN" ? t("readyIn") : t("readyOut")}
-          {board.nextType === "OUT" && board.todayArrival
-            ? ` · ${t("since", { time: formatTime(board.todayArrival, board.timeZone) })}`
-            : null}
-        </p>
-        {canPunch ? <PunchButton nextType={board.nextType} /> : null}
-        {board.lastPunchCoords ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {t("lastPunch", board.lastPunchCoords)}
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="rounded-xl border border-border p-4 lg:col-span-1">
+          <p className="mb-3 text-sm text-muted-foreground">
+            {board.nextType === "IN" ? t("readyIn") : t("readyOut")}
+            {board.nextType === "OUT" && board.todayArrival
+              ? ` · ${t("since", { time: formatTime(board.todayArrival, board.timeZone) })}`
+              : null}
           </p>
-        ) : null}
+          <LiveClock timeZone={board.timeZone} />
+          <div className="mt-4">
+            {canPunch ? <PunchButton nextType={board.nextType} /> : null}
+          </div>
+          {board.lastPunchCoords ? (
+            <p className="mt-3 text-xs text-muted-foreground">
+              {t("lastPunch", board.lastPunchCoords)}
+            </p>
+          ) : null}
+        </div>
+        <div className="rounded-xl border border-border p-4">
+          <p className="mb-3 text-sm font-medium">{t("monthMix")}</p>
+          <MonoPie
+            slices={[
+              {
+                key: "present",
+                label: t("present"),
+                value: slices.present,
+                fill: "var(--foreground)",
+              },
+              {
+                key: "holiday",
+                label: t("holiday"),
+                value: slices.holiday,
+                fill: "color-mix(in oklch, var(--foreground) 45%, var(--background))",
+              },
+              {
+                key: "absent",
+                label: t("absent"),
+                value: slices.absent,
+                fill: "color-mix(in oklch, var(--foreground) 18%, var(--background))",
+              },
+              {
+                key: "remaining",
+                label: t("remaining"),
+                value: slices.remaining,
+                fill: "var(--background)",
+              },
+            ]}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Stat label={t("thisWeek")} value={formatHours(board.stats.weekHoursMs)} />
+          <Stat
+            label={t("avgHours")}
+            value={formatHours(board.stats.avgHoursMs)}
+          />
+          <Stat
+            label={t("attendancePct")}
+            value={`${board.stats.attendancePct}%`}
+          />
+          <Stat
+            label={t("monthHours")}
+            value={formatHours(board.stats.monthHoursMs)}
+          />
+        </div>
       </section>
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href={`/attendance?year=${prev.year}&month=${prev.month}`}
-          className="text-sm underline"
-        >
-          {t("previous")}
-        </Link>
-        <h2 className="text-base font-medium">{monthLabel}</h2>
-        <Link
-          href={`/attendance?year=${next.year}&month=${next.month}`}
-          className="text-sm underline"
-        >
-          {t("next")}
-        </Link>
-      </div>
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[36rem] text-left text-sm">
-          <thead className="bg-muted">
-            <tr>
-              <th className="px-3 py-2 font-medium">{t("date")}</th>
-              <th className="px-3 py-2 font-medium">{t("arrival")}</th>
-              <th className="px-3 py-2 font-medium">{t("leaving")}</th>
-              <th className="px-3 py-2 font-medium">{t("hours")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {board.days.map((day) => {
-              const label = new Intl.DateTimeFormat(locale, {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              }).format(new Date(`${day.date}T12:00:00.000Z`));
-              return (
-                <tr
-                  key={day.date}
-                  className={
-                    day.isToday
-                      ? "border-t border-border bg-accent/40"
-                      : "border-t border-border"
-                  }
-                >
-                  <td className="px-3 py-2">
-                    <span className="font-medium">{label}</span>
-                    {day.holidayName ? (
-                      <span className="mt-0.5 block text-xs text-muted-foreground">
-                        {day.holidayName}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="px-3 py-2">
-                    {day.arrival ? formatTime(day.arrival, board.timeZone) : "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    {day.leaving ? formatTime(day.leaving, board.timeZone) : "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    {day.hoursLabel}
-                    {day.open ? ` ${t("ongoing")}` : ""}
-                  </td>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-1">
+          <HolidayCalendar
+            year={year}
+            month={month}
+            locale={locale}
+            holidays={holidays}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <Link
+              href={`/attendance?year=${prev.year}&month=${prev.month}`}
+              className="text-sm underline"
+            >
+              {t("previous")}
+            </Link>
+            <h2 className="text-base font-medium">{monthLabel}</h2>
+            <Link
+              href={`/attendance?year=${next.year}&month=${next.month}`}
+              className="text-sm underline"
+            >
+              {t("next")}
+            </Link>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <thead className="bg-muted">
+                <tr>
+                  <th className="px-3 py-2 font-medium">{t("date")}</th>
+                  <th className="px-3 py-2 font-medium">{t("arrival")}</th>
+                  <th className="px-3 py-2 font-medium">{t("leaving")}</th>
+                  <th className="px-3 py-2 font-medium">{t("hours")}</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {board.days.map((day) => {
+                  const label = new Intl.DateTimeFormat(locale, {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                  }).format(new Date(`${day.date}T12:00:00.000Z`));
+                  return (
+                    <tr
+                      key={day.date}
+                      className={
+                        day.isToday
+                          ? "border-t border-border bg-accent/40"
+                          : "border-t border-border"
+                      }
+                    >
+                      <td className="px-3 py-2">
+                        <span className="font-medium">{label}</span>
+                        {day.holidayName ? (
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {day.holidayName}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="px-3 py-2">
+                        {day.arrival
+                          ? formatTime(day.arrival, board.timeZone)
+                          : "—"}
+                      </td>
+                      <td className="px-3 py-2">
+                        {day.leaving
+                          ? formatTime(day.leaving, board.timeZone)
+                          : "—"}
+                      </td>
+                      <td className="px-3 py-2">
+                        {day.hoursLabel}
+                        {day.open ? ` ${t("ongoing")}` : ""}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </main>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-border p-4">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="mt-1 text-xl font-medium tabular-nums">{value}</p>
+    </div>
   );
 }

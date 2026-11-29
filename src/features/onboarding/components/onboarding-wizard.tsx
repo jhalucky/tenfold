@@ -7,7 +7,7 @@ import { Field, inputClassName, textareaClassName } from "@/components/field";
 import { LocationFields } from "@/components/location-fields";
 import { Link } from "@/i18n/navigation";
 import type { ActionState } from "@/lib/form";
-import { updateOrganizationAction } from "@/features/organizations/server/actions";
+import { OrganizationForm } from "@/features/organizations/components/organization-form";
 import { createSiteAction } from "@/features/sites/server/actions";
 import { createEmployeeAction } from "@/features/employees/server/actions";
 
@@ -17,6 +17,8 @@ type OrgValues = {
   currency: string;
   timezone: string;
   locale: string;
+  logoPath?: string | null;
+  teams: string;
 };
 
 type SiteOption = { id: string; name: string };
@@ -24,9 +26,11 @@ type SiteOption = { id: string; name: string };
 export function OnboardingWizard({
   organization,
   sites,
+  teams,
 }: {
   organization: OrgValues;
   sites: SiteOption[];
+  teams: Array<{ id: string; name: string }>;
 }) {
   const t = useTranslations("Onboarding");
   const [step, setStep] = useState(sites.length > 0 ? 3 : 1);
@@ -65,7 +69,7 @@ export function OnboardingWizard({
         />
       ) : null}
       {step === 3 ? (
-        <EmployeeStep sites={localSites} onBack={() => setStep(2)} />
+        <EmployeeStep sites={localSites} teams={teams} onBack={() => setStep(2)} />
       ) : null}
     </div>
   );
@@ -79,79 +83,12 @@ function OrgStep({
   onDone: () => void;
 }) {
   const t = useTranslations("Onboarding");
-  const [state, action, pending] = useActionState<ActionState, FormData>(
-    async (prev, formData) => {
-      const result = await updateOrganizationAction(prev, formData);
-      if (result?.success) {
-        onDone();
-      }
-      return result;
-    },
-    undefined,
-  );
-
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <Field label={t("orgName")} htmlFor="name">
-        <input
-          id="name"
-          name="name"
-          required
-          defaultValue={organization.name}
-          className={inputClassName}
-        />
-      </Field>
-      <Field label={t("country")} htmlFor="countryCode">
-        <select
-          id="countryCode"
-          name="countryCode"
-          defaultValue={organization.countryCode}
-          className={inputClassName}
-        >
-          <option value="IN">IN</option>
-        </select>
-      </Field>
-      <Field label={t("currency")} htmlFor="currency">
-        <input
-          id="currency"
-          name="currency"
-          required
-          defaultValue={organization.currency}
-          className={inputClassName}
-        />
-      </Field>
-      <Field label={t("timezone")} htmlFor="timezone">
-        <select
-          id="timezone"
-          name="timezone"
-          required
-          defaultValue={organization.timezone}
-          className={inputClassName}
-        >
-          <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
-          <option value="UTC">UTC</option>
-          <option value="Asia/Dubai">Asia/Dubai</option>
-          <option value="Asia/Singapore">Asia/Singapore</option>
-        </select>
-      </Field>
-      <Field label={t("locale")} htmlFor="locale">
-        <select
-          id="locale"
-          name="locale"
-          defaultValue={organization.locale}
-          className={inputClassName}
-        >
-          <option value="en">English</option>
-          <option value="hi">हिन्दी</option>
-        </select>
-      </Field>
-      {state?.error ? (
-        <p className="text-sm text-destructive">{state.error}</p>
-      ) : null}
-      <Button type="submit" disabled={pending}>
-        {t("continue")}
-      </Button>
-    </form>
+    <OrganizationForm
+      organization={organization}
+      submitLabel={t("continue")}
+      onSuccess={onDone}
+    />
   );
 }
 
@@ -211,9 +148,11 @@ function SiteStep({
 
 function EmployeeStep({
   sites,
+  teams,
   onBack,
 }: {
   sites: SiteOption[];
+  teams: Array<{ id: string; name: string }>;
   onBack: () => void;
 }) {
   const t = useTranslations("Onboarding");
@@ -241,6 +180,18 @@ function EmployeeStep({
           <input id="joinDate" name="joinDate" type="date" required className={inputClassName} />
         </Field>
         <input type="hidden" name="status" value="ACTIVE" />
+        {teams.length > 0 ? (
+          <Field label={t("team")} htmlFor="teamId">
+            <select id="teamId" name="teamId" className={inputClassName}>
+              <option value="">{t("noTeam")}</option>
+              {teams.map((team) => (
+                <option key={team.id} value={team.id}>
+                  {team.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
         <Field label={t("site")} htmlFor="siteId">
           <select id="siteId" name="siteId" required className={inputClassName}>
             {sites.map((site) => (

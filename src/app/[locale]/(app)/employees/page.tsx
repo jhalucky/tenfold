@@ -1,10 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
+import { InitialsAvatar } from "@/components/initials-avatar";
 import { ImportForm } from "@/features/employees/components/import-form";
 import { listEmployees } from "@/features/employees/server/employee-service";
 import { requireTenantUser } from "@/features/auth/server/session";
+import { listTeams } from "@/features/organizations/server/organization-service";
 import { listSites } from "@/features/sites/server/site-service";
 import { Link } from "@/i18n/navigation";
+import { can } from "@/lib/permissions/can";
 import { cn } from "@/lib/utils";
 import { formatDateOnly } from "@/lib/dates";
 
@@ -22,31 +25,49 @@ export default async function EmployeesPage({
   const query = {
     q: typeof raw.q === "string" ? raw.q : undefined,
     siteId: typeof raw.siteId === "string" ? raw.siteId : undefined,
+    teamId: typeof raw.teamId === "string" ? raw.teamId : undefined,
     status: typeof raw.status === "string" ? raw.status : undefined,
     page: typeof raw.page === "string" ? raw.page : undefined,
   };
-  const [{ items, page, pageCount, query: parsed }, sites] = await Promise.all([
-    listEmployees(user, query),
-    listSites(user),
-  ]);
+  const canManage = can(user, "employee:create", {
+    organizationId: user.organizationId,
+  });
+  const canReadSites = can(user, "site:read", {
+    organizationId: user.organizationId,
+  });
+  const [{ items, page, pageCount, query: parsed }, sites, teams] =
+    await Promise.all([
+      listEmployees(user, query),
+      canReadSites ? listSites(user) : Promise.resolve([]),
+      listTeams(user),
+    ]);
 
   return (
     <main className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-medium">{t("title")}</h1>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/employees/new" className={cn(buttonVariants())}>
-            {t("invite")}
-          </Link>
-          <Link
-            href="/employees/new?roster=1"
-            className={cn(buttonVariants({ variant: "outline" }))}
-          >
-            {t("add")}
-          </Link>
+        <div>
+          <h1 className="text-2xl font-medium">{t("title")}</h1>
+          {teams.length > 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {t("teamsLine", { teams: teams.map((team) => team.name).join(", ") })}
+            </p>
+          ) : null}
         </div>
+        {canManage ? (
+          <div className="flex flex-wrap gap-2">
+            <Link href="/employees/new" className={cn(buttonVariants())}>
+              {t("invite")}
+            </Link>
+            <Link
+              href="/employees/new?roster=1"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              {t("add")}
+            </Link>
+          </div>
+        ) : null}
       </div>
-      <form className="grid grid-cols-1 gap-3 sm:grid-cols-4" method="get">
+      <form className="grid grid-cols-1 gap-3 sm:grid-cols-5" method="get">
         <input
           name="q"
           defaultValue={parsed.q}
@@ -54,17 +75,31 @@ export default async function EmployeesPage({
           className="h-10 rounded-lg border border-input px-3 text-base"
         />
         <select
-          name="siteId"
-          defaultValue={parsed.siteId}
+          name="teamId"
+          defaultValue={parsed.teamId}
           className="h-10 rounded-lg border border-input px-3 text-base"
         >
-          <option value="">{t("allSites")}</option>
-          {sites.map((site) => (
-            <option key={site.id} value={site.id}>
-              {site.name}
+          <option value="">{t("allTeams")}</option>
+          {teams.map((team) => (
+            <option key={team.id} value={team.id}>
+              {team.name}
             </option>
           ))}
         </select>
+        {canReadSites ? (
+          <select
+            name="siteId"
+            defaultValue={parsed.siteId}
+            className="h-10 rounded-lg border border-input px-3 text-base"
+          >
+            <option value="">{t("allSites")}</option>
+            {sites.map((site) => (
+              <option key={site.id} value={site.id}>
+                {site.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
         <select
           name="status"
           defaultValue={parsed.status}
@@ -78,56 +113,39 @@ export default async function EmployeesPage({
           {t("filter")}
         </button>
       </form>
-      <div className="overflow-x-auto rounded-lg border border-border">
-        <table className="w-full min-w-[40rem] text-left text-sm">
-          <thead className="bg-muted">
-            <tr>
-              <th className="px-3 py-2 font-medium">{t("employeeCode")}</th>
-              <th className="px-3 py-2 font-medium">{t("fullName")}</th>
-              <th className="px-3 py-2 font-medium">{t("site")}</th>
-              <th className="px-3 py-2 font-medium">{t("status")}</th>
-              <th className="px-3 py-2 font-medium">{t("joinDate")}</th>
-              <th className="px-3 py-2 font-medium">{t("login")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? (
-              <tr>
-                <td className="px-3 py-6 text-muted-foreground" colSpan={6}>
-                  {t("empty")}
-                </td>
-              </tr>
-            ) : (
-              items.map((employee) => (
-                <tr key={employee.id} className="border-t border-border">
-                  <td className="px-3 py-2">
-                    <Link href={`/employees/${employee.id}`} className="underline">
-                      {employee.employeeCode}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2">{employee.fullName}</td>
-                  <td className="px-3 py-2">
-                    {employee.assignments[0]?.site.name ?? "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    {employee.status === "ACTIVE" ? t("active") : t("inactive")}
-                  </td>
-                  <td className="px-3 py-2">{formatDateOnly(employee.joinDate)}</td>
-                  <td className="px-3 py-2">
-                    {employee.userId ? (
-                      t("hasLogin")
-                    ) : (
-                      <Link href={`/employees/${employee.id}`} className="underline">
-                        {t("invite")}
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {items.length === 0 ? (
+          <li className="rounded-xl border border-border p-6 text-sm text-muted-foreground">
+            {t("empty")}
+          </li>
+        ) : (
+          items.map((employee) => (
+            <li
+              key={employee.id}
+              className="flex items-start gap-3 rounded-xl border border-border p-4"
+            >
+              <InitialsAvatar name={employee.fullName} />
+              <div className="min-w-0 flex-1">
+                <Link href={`/employees/${employee.id}`} className="font-medium">
+                  {employee.fullName}
+                </Link>
+                <p className="text-sm text-muted-foreground">
+                  {employee.employeeCode}
+                  {employee.team ? ` · ${employee.team.name}` : ""}
+                  {employee.assignments[0]
+                    ? ` · ${employee.assignments[0].designation} · ${employee.assignments[0].site.name}`
+                    : ""}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {employee.status === "ACTIVE" ? t("active") : t("inactive")} ·{" "}
+                  {formatDateOnly(employee.joinDate)}
+                  {employee.userId ? ` · ${t("hasLogin")}` : ""}
+                </p>
+              </div>
+            </li>
+          ))
+        )}
+      </ul>
       <div className="flex items-center justify-between text-sm">
         <span>
           {t("page")} {page} / {pageCount}
@@ -145,7 +163,7 @@ export default async function EmployeesPage({
           ) : null}
         </div>
       </div>
-      <ImportForm />
+      {canManage ? <ImportForm /> : null}
     </main>
   );
 }

@@ -7,6 +7,8 @@ import { requireTenantUser } from "@/features/auth/server/session";
 import { InviteForm } from "@/features/invites/components/invite-form";
 import { getPendingInvite } from "@/features/invites/server/invite-service";
 import { assignableInviteRoles } from "@/features/invites/schema/invite";
+import { InitialsAvatar } from "@/components/initials-avatar";
+import { listTeams } from "@/features/organizations/server/organization-service";
 import { listSites } from "@/features/sites/server/site-service";
 import { formatDateOnly } from "@/lib/dates";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,9 +25,19 @@ export default async function EmployeeDetailPage({
   const canInvite = can(user, "invite:create", {
     organizationId: user.organizationId,
   });
-  const [employee, sites, t, inviteT, pendingInvite] = await Promise.all([
+  const canEdit = can(user, "employee:update", {
+    organizationId: user.organizationId,
+  });
+  const canDelete = can(user, "employee:delete", {
+    organizationId: user.organizationId,
+  });
+  const canReadSites = can(user, "site:read", {
+    organizationId: user.organizationId,
+  });
+  const [employee, sites, teams, t, inviteT, pendingInvite] = await Promise.all([
     getEmployee(user, id),
-    listSites(user),
+    canReadSites ? listSites(user) : Promise.resolve([]),
+    listTeams(user),
     getTranslations("Employees"),
     getTranslations("Invites"),
     canInvite ? getPendingInvite(user, id) : Promise.resolve(null),
@@ -37,9 +49,20 @@ export default async function EmployeeDetailPage({
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-8">
-      <h1 className="text-2xl font-medium">{employee.fullName}</h1>
+      <div className="flex items-center gap-3">
+        <InitialsAvatar name={employee.fullName} size="lg" />
+        <div>
+          <h1 className="text-2xl font-medium">{employee.fullName}</h1>
+          <p className="text-sm text-muted-foreground">
+            {employee.employeeCode}
+            {employee.team ? ` · ${employee.team.name}` : ""}
+          </p>
+        </div>
+      </div>
+      {canEdit ? (
       <EmployeeForm
         sites={sites.map((site) => ({ id: site.id, name: site.name }))}
+        teams={teams.map((team) => ({ id: team.id, name: team.name }))}
         employee={{
           id: employee.id,
           employeeCode: employee.employeeCode,
@@ -51,8 +74,20 @@ export default async function EmployeeDetailPage({
           siteId: current?.siteId ?? "",
           designation: current?.designation ?? "",
           effectiveFrom: current?.effectiveFrom ?? employee.joinDate,
+          teamId: employee.teamId,
         }}
       />
+      ) : (
+        <section className="rounded-xl border border-border p-4 text-sm">
+          <p>{employee.phone}</p>
+          <p>{employee.email ?? "—"}</p>
+          <p className="text-muted-foreground">
+            {current
+              ? `${current.designation} · ${current.site.name}`
+              : t("empty")}
+          </p>
+        </section>
+      )}
       {canInvite ? (
         <section className="flex flex-col gap-3 rounded-xl border border-border p-4">
           <h2 className="text-lg font-medium">{inviteT("title")}</h2>
@@ -87,12 +122,14 @@ export default async function EmployeeDetailPage({
           ))}
         </ul>
       </section>
+      {canDelete ? (
       <form action={deleteEmployeeAction}>
         <input type="hidden" name="id" value={employee.id} />
         <button type="submit" className={cn(buttonVariants({ variant: "destructive" }))}>
           {t("delete")}
         </button>
       </form>
+      ) : null}
     </main>
   );
 }

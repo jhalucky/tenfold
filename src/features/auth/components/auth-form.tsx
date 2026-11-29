@@ -34,6 +34,25 @@ export function SignUpForm() {
           className={inputClassName}
         />
       </Field>
+      <Field label={t("logo")} htmlFor="logo">
+        <input
+          id="logo"
+          name="logo"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="text-sm"
+        />
+        <p className="text-sm text-muted-foreground">{t("logoHint")}</p>
+      </Field>
+      <Field label={t("teams")} htmlFor="teams">
+        <input
+          id="teams"
+          name="teams"
+          placeholder={t("teamsPlaceholder")}
+          className={inputClassName}
+        />
+        <p className="text-sm text-muted-foreground">{t("teamsHint")}</p>
+      </Field>
       <Field label={t("email")} htmlFor="email">
         <input
           id="email"
