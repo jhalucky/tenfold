@@ -13,7 +13,12 @@ import {
   setPalette,
   subscribeAppearance,
 } from "@/lib/appearance";
-import { PALETTE_IDS, PALETTE_SWATCHES, type PaletteId } from "@/lib/palettes";
+import {
+  PALETTE_IDS,
+  PALETTE_MESSAGE_KEYS,
+  PALETTE_SWATCHES,
+  type PaletteId,
+} from "@/lib/palettes";
 import { cn } from "@/lib/utils";
 
 function useAppearance() {
@@ -78,12 +83,16 @@ export function ProfileMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute bottom-full left-0 z-50 mb-2 w-64 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg"
+          className="absolute top-full left-0 z-50 mt-2 w-72 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg lg:top-auto lg:bottom-0 lg:left-full lg:mt-0 lg:ml-2"
         >
           <p className="truncate px-2 pt-1 text-sm font-medium">{name}</p>
-          <p className="mb-2 truncate px-2 text-xs text-muted-foreground">
-            {email}
-          </p>
+          {email ? (
+            <p className="mb-2 truncate px-2 text-xs text-muted-foreground">
+              {email}
+            </p>
+          ) : (
+            <div className="mb-2" />
+          )}
           <Link
             href="/profile"
             role="menuitem"
@@ -95,7 +104,11 @@ export function ProfileMenu({
           </Link>
           <div className="my-1 border-t border-border" />
           <p className="flex items-center gap-2 px-2 py-1 text-xs font-medium text-muted-foreground">
-            {mode === "dark" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
+            {mode === "dark" ? (
+              <Moon className="size-3.5" />
+            ) : (
+              <Sun className="size-3.5" />
+            )}
             {t("displayMode")}
           </p>
           <div className="mb-1 grid grid-cols-2 gap-1 px-1">
@@ -147,7 +160,7 @@ export function ProfileMenu({
                       <span className="h-full w-1/3" style={{ background: b }} />
                       <span className="h-full w-1/3" style={{ background: c }} />
                     </span>
-                    {t(`palettes.${id}`)}
+                    {t(`palettes.${PALETTE_MESSAGE_KEYS[id]}`)}
                   </button>
                 </li>
               );

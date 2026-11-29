@@ -23,8 +23,8 @@ export async function AppShell({
 
   return (
     <div className="flex min-h-full flex-col bg-background lg:flex-row">
-      <aside className="border-b border-border bg-sidebar lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
-        <div className="flex h-full flex-col gap-6 px-4 py-5">
+      <aside className="overflow-visible border-b border-border bg-sidebar lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
+        <div className="flex h-full flex-col gap-6 overflow-visible px-4 py-5">
           <BrandLogo className="h-9" />
           <NavLinks items={items} />
           <div className="mt-auto">

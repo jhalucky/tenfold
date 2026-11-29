@@ -11,6 +11,17 @@ export const PALETTE_IDS = [
 
 export type PaletteId = (typeof PALETTE_IDS)[number];
 
+export const PALETTE_MESSAGE_KEYS: Record<PaletteId, string> = {
+  classic: "classic",
+  "iron-man": "ironMan",
+  "spider-man": "spiderMan",
+  thor: "thor",
+  marvel: "marvel",
+  krrish: "krrish",
+  blackwoman: "blackwoman",
+  barbie: "barbie",
+};
+
 export const PALETTE_SWATCHES: Record<PaletteId, [string, string, string]> = {
   classic: ["#111111", "#ffffff", "#737373"],
   "iron-man": ["#8B1E1E", "#D4A017", "#1A0F0A"],
