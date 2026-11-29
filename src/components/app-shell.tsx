@@ -1,16 +1,11 @@
 import type { ReactNode } from "react";
-import { getTranslations } from "next-intl/server";
-import { signOutAction } from "@/features/auth/server/actions";
 import type { TenantUser } from "@/features/auth/server/session";
 import { BrandLogo } from "@/components/brand-logo";
-import { InitialsAvatar } from "@/components/initials-avatar";
 import { NAV_ITEMS } from "@/components/nav-items";
 import { NavLinks } from "@/components/nav-links";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { buttonVariants } from "@/components/ui/button";
+import { ProfileMenu } from "@/components/profile-menu";
 import { getTenantDb } from "@/lib/db";
 import { can } from "@/lib/permissions/can";
-import { cn } from "@/lib/utils";
 
 export async function AppShell({
   user,
@@ -19,7 +14,6 @@ export async function AppShell({
   user: TenantUser;
   children: ReactNode;
 }) {
-  const t = await getTranslations("Nav");
   const organization = await getTenantDb(user.organizationId).organization.findCurrent();
   const items = NAV_ITEMS.filter((item) =>
     item.actions.some((action) =>
@@ -49,20 +43,8 @@ export async function AppShell({
             </div>
           </div>
           <NavLinks items={items} />
-          <div className="mt-auto flex flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
-            <div className="flex items-center gap-2">
-              <InitialsAvatar name={user.name} size="sm" />
-              <p className="truncate text-sm">{user.name}</p>
-            </div>
-            <ThemeToggle />
-            <form action={signOutAction}>
-              <button
-                type="submit"
-                className={cn(buttonVariants({ variant: "outline" }), "w-full")}
-              >
-                {t("signOut")}
-              </button>
-            </form>
+          <div className="mt-auto">
+            <ProfileMenu name={user.name} email={user.email} />
           </div>
         </div>
       </aside>

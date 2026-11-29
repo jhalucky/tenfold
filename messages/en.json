@@ -23,6 +23,28 @@
     "dark": "Dark",
     "light": "Light"
   },
+  "Profile": {
+    "myProfile": "My profile",
+    "displayMode": "Display mode",
+    "theme": "Theme",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "organization": "Organization",
+    "employeeCode": "Employee code",
+    "team": "Team",
+    "noTeam": "No team",
+    "palettes": {
+      "classic": "Tenfold",
+      "iron-man": "Iron Man",
+      "spider-man": "Spider-Man",
+      "thor": "Thor",
+      "marvel": "Entire Marvel",
+      "krrish": "Krrish",
+      "blackwoman": "Blackwoman",
+      "barbie": "Barbie"
+    }
+  },
   "Auth": {
     "loginTitle": "Log in",
     "signUpTitle": "Create your organization",

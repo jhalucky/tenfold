@@ -13,7 +13,7 @@ export function InitialsAvatar({
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full border border-foreground bg-foreground font-medium text-background",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground",
         size === "sm" && "size-8 text-xs",
         size === "md" && "size-10 text-sm",
         size === "lg" && "size-12 text-base",
