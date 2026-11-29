@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, inputClassName, textareaClassName } from "@/components/field";
+import { LocationFields } from "@/components/location-fields";
 import type { ActionState } from "@/lib/form";
 import { createSiteAction, updateSiteAction } from "../server/actions";
 
@@ -55,31 +56,7 @@ export function SiteForm({ site }: { site?: SiteValues }) {
           className={textareaClassName}
         />
       </Field>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label={t("lat")} htmlFor="lat">
-          <input
-            id="lat"
-            name="lat"
-            type="number"
-            step="0.000001"
-            required
-            defaultValue={site?.lat}
-            className={inputClassName}
-          />
-        </Field>
-        <Field label={t("lng")} htmlFor="lng">
-          <input
-            id="lng"
-            name="lng"
-            type="number"
-            step="0.000001"
-            required
-            defaultValue={site?.lng}
-            className={inputClassName}
-          />
-        </Field>
-      </div>
-      <p className="text-sm text-muted-foreground">{t("mapDeferred")}</p>
+      <LocationFields defaultLat={site?.lat} defaultLng={site?.lng} />
       <Field label={t("geofenceRadiusM")} htmlFor="geofenceRadiusM">
         <input
           id="geofenceRadiusM"

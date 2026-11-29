@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, inputClassName, textareaClassName } from "@/components/field";
+import { LocationFields } from "@/components/location-fields";
 import { Link } from "@/i18n/navigation";
 import type { ActionState } from "@/lib/form";
 import { updateOrganizationAction } from "@/features/organizations/server/actions";
@@ -181,29 +182,7 @@ function SiteStep({
       <Field label={t("address")} htmlFor="address">
         <textarea id="address" name="address" required className={textareaClassName} />
       </Field>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label={t("lat")} htmlFor="lat">
-          <input
-            id="lat"
-            name="lat"
-            type="number"
-            step="0.000001"
-            required
-            className={inputClassName}
-          />
-        </Field>
-        <Field label={t("lng")} htmlFor="lng">
-          <input
-            id="lng"
-            name="lng"
-            type="number"
-            step="0.000001"
-            required
-            className={inputClassName}
-          />
-        </Field>
-      </div>
-      <p className="text-sm text-muted-foreground">{t("mapDeferred")}</p>
+      <LocationFields />
       <Field label={t("geofenceRadiusM")} htmlFor="geofenceRadiusM">
         <input
           id="geofenceRadiusM"

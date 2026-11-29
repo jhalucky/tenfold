@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, inputClassName } from "@/components/field";
+import { PasswordField } from "@/components/password-field";
 import { Link } from "@/i18n/navigation";
 import {
   loginAction,
@@ -43,17 +44,10 @@ export function SignUpForm() {
           className={inputClassName}
         />
       </Field>
-      <Field label={t("password")} htmlFor="password">
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className={inputClassName}
-        />
-      </Field>
+      <PasswordField
+        label={t("password")}
+        autoComplete="new-password"
+      />
       {state?.error ? (
         <p className="text-sm text-destructive">{state.error}</p>
       ) : null}
@@ -91,16 +85,11 @@ export function LoginForm() {
           className={inputClassName}
         />
       </Field>
-      <Field label={t("password")} htmlFor="password">
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className={inputClassName}
-        />
-      </Field>
+      <PasswordField
+        label={t("password")}
+        autoComplete="current-password"
+        minLength={1}
+      />
       {state?.error ? (
         <p className="text-sm text-destructive">{state.error}</p>
       ) : null}

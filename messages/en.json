@@ -32,7 +32,20 @@
     "login": "Log in",
     "signUp": "Sign up",
     "hasAccount": "Already have an account?",
-    "noAccount": "New here?"
+    "noAccount": "New here?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "Location": {
+    "lat": "Latitude",
+    "lng": "Longitude",
+    "useMine": "Use my location",
+    "locating": "Getting location…",
+    "filled": "Coordinates filled from this device.",
+    "unsupported": "This browser cannot share location. Enter coordinates manually.",
+    "denied": "Location permission was denied. Enter coordinates manually.",
+    "failed": "Could not read location. Enter coordinates manually.",
+    "punchWithout": "Punched without GPS. Allow location next time to store coordinates."
   },
   "Onboarding": {
     "title": "Set up your organization",
@@ -168,7 +181,8 @@
     "needsSite": "Add a site before you can punch in.",
     "goToSites": "Add a site",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "lastPunch": "Last punch at {lat}, {lng}"
   },
   "Team": {
     "title": "My team",

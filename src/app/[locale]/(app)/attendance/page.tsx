@@ -68,6 +68,11 @@ export default async function AttendancePage({
             : null}
         </p>
         {canPunch ? <PunchButton nextType={board.nextType} /> : null}
+        {board.lastPunchCoords ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            {t("lastPunch", board.lastPunchCoords)}
+          </p>
+        ) : null}
       </section>
       <div className="flex items-center justify-between gap-3">
         <Link

@@ -7,8 +7,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
+    "render:build": "prisma generate && prisma migrate deploy && next build",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,7 +21,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@prisma/client": "^6.19.3",
+    "@prisma/client": "6.19.3",
+    "prisma": "6.19.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "lucide-react": "^1.83.0",
@@ -42,7 +44,6 @@
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.1",
-    "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^4.1.12"

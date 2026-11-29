@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import type { TenantUser } from "@/features/auth/server/session";
 import { withAudit } from "@/lib/audit/with-audit";
 import { formatDateOnly, parseDateOnly } from "@/lib/dates";
@@ -163,17 +164,26 @@ export async function getPunchBoard(
   });
   const todayPunches = byDay.get(todayKey) ?? [];
   const todayPairs = pairPunches(todayPunches);
+  const lastPunch = todayPunches.at(-1);
   return {
     employee,
     timeZone,
     nextType: nextPunchType(todayPunches),
     todayKey,
     todayArrival: firstIn(todayPairs),
+    lastPunchCoords:
+      lastPunch?.lat != null && lastPunch?.lng != null
+        ? { lat: lastPunch.lat.toString(), lng: lastPunch.lng.toString() }
+        : null,
     days,
   };
 }
 
-export async function webPunch(user: TenantUser, ip: string | null) {
+export async function webPunch(
+  user: TenantUser,
+  ip: string | null,
+  coords: { lat: number; lng: number } | null = null,
+) {
   assertCan(user, "attendance:punch", { organizationId: user.organizationId });
   const db = getTenantDb(user.organizationId);
   const organization = await db.organization.findCurrent();
@@ -200,6 +210,8 @@ export async function webPunch(user: TenantUser, ip: string | null) {
         type,
         punchedAt: new Date(),
         source: "WEB",
+        lat: coords ? new Prisma.Decimal(coords.lat.toFixed(6)) : null,
+        lng: coords ? new Prisma.Decimal(coords.lng.toFixed(6)) : null,
         ip,
       });
       return {

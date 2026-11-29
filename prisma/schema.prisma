@@ -192,6 +192,8 @@ model AttendancePunch {
   type           PunchType
   punchedAt      DateTime    @map("punched_at")
   source         PunchSource @default(WEB)
+  lat            Decimal?    @db.Decimal(9, 6)
+  lng            Decimal?    @db.Decimal(9, 6)
   ip             String?
   createdAt      DateTime    @default(now()) @map("created_at")
 

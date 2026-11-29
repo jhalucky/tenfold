@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, inputClassName } from "@/components/field";
+import { PasswordField } from "@/components/password-field";
 import { acceptInviteAction, type AcceptInviteState } from "../server/actions";
 
 export function AcceptInviteForm({
@@ -55,17 +56,10 @@ export function AcceptInviteForm({
           className={inputClassName}
         />
       </Field>
-      <Field label={t("password")} htmlFor="password">
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className={inputClassName}
-        />
-      </Field>
+      <PasswordField
+        label={t("password")}
+        autoComplete="new-password"
+      />
       {state?.error ? (
         <p className="text-sm text-destructive">{state.error}</p>
       ) : null}
