@@ -38,6 +38,11 @@ enum PunchSource {
   WEB
 }
 
+enum SalaryLineKind {
+  EARNING
+  DEDUCTION
+}
+
 model Organization {
   id          String   @id @default(cuid())
   name        String
@@ -54,10 +59,12 @@ model Organization {
   teams       Team[]
   employees   Employee[]
   assignments EmployeeAssignment[]
-  punches     AttendancePunch[]
-  holidays    Holiday[]
-  invites     Invite[]
-  auditLogs   AuditLog[]
+  punches           AttendancePunch[]
+  holidays          Holiday[]
+  invites           Invite[]
+  salaryStructures  SalaryStructure[]
+  salaryComponents  SalaryComponent[]
+  auditLogs         AuditLog[]
 
   @@map("organizations")
 }
@@ -152,8 +159,9 @@ model Employee {
   team         Team?                @relation(fields: [teamId], references: [id], onDelete: SetNull)
   user         User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
   assignments  EmployeeAssignment[]
-  punches      AttendancePunch[]
-  invites      Invite[]
+  punches           AttendancePunch[]
+  invites           Invite[]
+  salaryStructures  SalaryStructure[]
 
   @@unique([organizationId, employeeCode])
   @@unique([id, organizationId])
@@ -258,4 +266,42 @@ model Invite {
   @@index([organizationId, employeeId])
   @@index([organizationId, email])
   @@map("invites")
+}
+
+// Monthly amounts in integer minor units (paise for INR). Effective-dated; never overwrite.
+model SalaryStructure {
+  id                       String    @id @default(cuid())
+  organizationId           String    @map("organization_id")
+  employeeId               String    @map("employee_id")
+  effectiveFrom            DateTime  @map("effective_from") @db.Date
+  effectiveTo              DateTime? @map("effective_to") @db.Date
+  expectedMinutesPerMonth  Int?      @map("expected_minutes_per_month")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  updatedAt                DateTime  @updatedAt @map("updated_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  components   SalaryComponent[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, employeeId, effectiveFrom])
+  @@map("salary_structures")
+}
+
+model SalaryComponent {
+  id             String          @id @default(cuid())
+  organizationId String          @map("organization_id")
+  structureId    String          @map("structure_id")
+  kind           SalaryLineKind
+  name           String
+  monthlyPaise   Int             @map("monthly_paise")
+  sortOrder      Int             @default(0) @map("sort_order")
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  structure    SalaryStructure @relation(fields: [structureId], references: [id], onDelete: Cascade)
+
+  @@unique([id, organizationId])
+  @@index([organizationId, structureId])
+  @@map("salary_components")
 }

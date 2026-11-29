@@ -22,6 +22,7 @@ describe("can", () => {
     expect(can(finance, "employee:read")).toBe(true);
     expect(can(finance, "employee:create")).toBe(false);
     expect(can(finance, "audit:read")).toBe(true);
+    expect(can(finance, "salary:manage")).toBe(true);
   });
 
   it("lets SUPERVISOR read but not mutate employees", () => {
@@ -46,6 +47,7 @@ describe("can", () => {
     expect(can(worker, "holiday:read")).toBe(true);
     expect(can(worker, "holiday:manage")).toBe(false);
     expect(can(worker, "invite:create")).toBe(false);
+    expect(can(worker, "salary:manage")).toBe(false);
   });
 
   it("lets HR and supervisors invite, not workers", () => {

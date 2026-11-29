@@ -9,8 +9,11 @@ import { getPendingInvite } from "@/features/invites/server/invite-service";
 import { assignableInviteRoles } from "@/features/invites/schema/invite";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { listTeams } from "@/features/organizations/server/organization-service";
+import { SalaryForm, linesFromStructure } from "@/features/salary/components/salary-form";
+import { getCurrentSalaryStructure } from "@/features/salary/server/salary-service";
 import { listSites } from "@/features/sites/server/site-service";
 import { formatDateOnly } from "@/lib/dates";
+import { getTenantDb } from "@/lib/db";
 import { buttonVariants } from "@/components/ui/button";
 import { can } from "@/lib/permissions/can";
 import { cn } from "@/lib/utils";
@@ -34,14 +37,23 @@ export default async function EmployeeDetailPage({
   const canReadSites = can(user, "site:read", {
     organizationId: user.organizationId,
   });
-  const [employee, sites, teams, t, inviteT, pendingInvite] = await Promise.all([
+  const canManageSalary = can(user, "salary:manage", {
+    organizationId: user.organizationId,
+  });
+  const [employee, sites, teams, t, inviteT, pendingInvite, salaryT, organization] =
+    await Promise.all([
     getEmployee(user, id),
     canReadSites ? listSites(user) : Promise.resolve([]),
     listTeams(user),
     getTranslations("Employees"),
     getTranslations("Invites"),
     canInvite ? getPendingInvite(user, id) : Promise.resolve(null),
+    getTranslations("Salary"),
+    getTenantDb(user.organizationId).organization.findCurrent(),
   ]);
+  const salary = canManageSalary
+    ? await getCurrentSalaryStructure(user, id, new Date())
+    : null;
   if (!employee) {
     notFound();
   }
@@ -122,6 +134,27 @@ export default async function EmployeeDetailPage({
           ))}
         </ul>
       </section>
+      {canManageSalary ? (
+        <section className="flex flex-col gap-3 rounded-xl border border-border p-4">
+          <h2 className="text-lg font-medium">{salaryT("title")}</h2>
+          <p className="text-sm text-muted-foreground">{salaryT("hint")}</p>
+          <SalaryForm
+            employeeId={employee.id}
+            currency={organization?.currency ?? "INR"}
+            current={
+              salary
+                ? {
+                    effectiveFrom: formatDateOnly(salary.effectiveFrom),
+                    expectedHoursPerMonth: salary.expectedMinutesPerMonth
+                      ? String(Math.round(salary.expectedMinutesPerMonth / 60))
+                      : "",
+                    lines: linesFromStructure(salary),
+                  }
+                : undefined
+            }
+          />
+        </section>
+      ) : null}
       {canDelete ? (
       <form action={deleteEmployeeAction}>
         <input type="hidden" name="id" value={employee.id} />

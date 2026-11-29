@@ -33,6 +33,8 @@ export const actions = [
   "holiday:manage",
   "payslip:read",
   "payslip:read_team",
+  "salary:read",
+  "salary:manage",
 ] as const;
 
 export type Action = (typeof actions)[number];
@@ -72,6 +74,8 @@ const HR_ADMIN = new Set<Action>([
   "holiday:manage",
   "payslip:read",
   "payslip:read_team",
+  "salary:read",
+  "salary:manage",
 ]);
 
 const FINANCE = new Set<Action>([
@@ -86,6 +90,8 @@ const FINANCE = new Set<Action>([
   "holiday:read",
   "payslip:read",
   "payslip:read_team",
+  "salary:read",
+  "salary:manage",
 ]);
 
 const SUPERVISOR = new Set<Action>([

@@ -253,6 +253,40 @@ export function getDb(organizationId: string, client: PrismaLike) {
           where: scopedWhere(organizationId, where),
         }),
     },
+    salaryStructure: {
+      findMany: (args: Prisma.SalaryStructureFindManyArgs = {}) =>
+        client.salaryStructure.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.SalaryStructureFindFirstArgs = {}) =>
+        client.salaryStructure.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (
+        data: Omit<Prisma.SalaryStructureUncheckedCreateInput, "organizationId">,
+      ) =>
+        client.salaryStructure.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      update: (
+        id: string,
+        data: Omit<Prisma.SalaryStructureUncheckedUpdateManyInput, "organizationId">,
+      ) =>
+        client.salaryStructure.updateMany({
+          where: scopedWhere(organizationId, { id }),
+          data,
+        }),
+    },
+    salaryComponent: {
+      create: (
+        data: Omit<Prisma.SalaryComponentUncheckedCreateInput, "organizationId">,
+      ) =>
+        client.salaryComponent.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+    },
     auditLog: {
       findMany: (args: Prisma.AuditLogFindManyArgs = {}) =>
         client.auditLog.findMany({
