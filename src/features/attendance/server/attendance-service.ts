@@ -29,10 +29,13 @@ export async function ensureSelfEmployee(
 ) {
   const db = getTenantDb(user.organizationId);
   const linked = await db.employee.findFirst({
-    where: { userId: user.id, deletedAt: null },
+    where: { userId: user.id },
   });
   if (linked) {
-    return linked;
+    if (!linked.deletedAt && linked.status === "ACTIVE") {
+      return linked;
+    }
+    return restoreSelfEmployee(user, linked, ip);
   }
 
   if (user.email) {
@@ -71,34 +74,86 @@ export async function ensureSelfEmployee(
   }
 
   const today = parseDateOnly(localDateKey(new Date(), timeZone));
-  return withAudit(
+  try {
+    return await withAudit(
+      { organizationId: user.organizationId, actorUserId: user.id, ip },
+      async (tx) => {
+        const created = await tx.employee.create({
+          employeeCode: `U-${user.id.slice(-6).toUpperCase()}`,
+          fullName: user.name,
+          phone: "00000000",
+          email: user.email,
+          userId: user.id,
+          joinDate: today,
+          status: "ACTIVE",
+        });
+        await tx.assignment.create({
+          employeeId: created.id,
+          siteId: site.id,
+          designation: user.role === "OWNER" ? "Owner" : "Team member",
+          effectiveFrom: today,
+        });
+        return {
+          result: created,
+          action: "CREATE" as const,
+          entityType: "Employee",
+          entityId: created.id,
+          before: null,
+          after: created,
+        };
+      },
+    );
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const existing = await db.employee.findFirst({
+        where: { userId: user.id },
+      });
+      if (existing) {
+        if (!existing.deletedAt && existing.status === "ACTIVE") {
+          return existing;
+        }
+        return restoreSelfEmployee(user, existing, ip);
+      }
+    }
+    throw error;
+  }
+}
+
+async function restoreSelfEmployee(
+  user: TenantUser,
+  employee: { id: string },
+  ip: string | null,
+) {
+  const db = getTenantDb(user.organizationId);
+  await withAudit(
     { organizationId: user.organizationId, actorUserId: user.id, ip },
     async (tx) => {
-      const created = await tx.employee.create({
-        employeeCode: `U-${user.id.slice(-6).toUpperCase()}`,
-        fullName: user.name,
-        phone: "00000000",
-        email: user.email,
-        userId: user.id,
-        joinDate: today,
+      const before = await tx.employee.findFirst({ where: { id: employee.id } });
+      await tx.employee.update(employee.id, {
+        deletedAt: null,
+        deletedByUserId: null,
         status: "ACTIVE",
+        userId: user.id,
       });
-      await tx.assignment.create({
-        employeeId: created.id,
-        siteId: site.id,
-        designation: user.role === "OWNER" ? "Owner" : "Team member",
-        effectiveFrom: today,
-      });
+      const after = await tx.employee.findFirst({ where: { id: employee.id } });
       return {
-        result: created,
-        action: "CREATE" as const,
+        result: after ?? before,
+        action: "UPDATE" as const,
         entityType: "Employee",
-        entityId: created.id,
-        before: null,
-        after: created,
+        entityId: employee.id,
+        before,
+        after,
       };
     },
   );
+  const restored = await db.employee.findFirst({ where: { id: employee.id } });
+  if (!restored) {
+    throw new Error("Employee profile missing");
+  }
+  return restored;
 }
 
 export async function getPunchBoard(
