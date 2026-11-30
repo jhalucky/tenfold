@@ -36,13 +36,22 @@ export function scalePaise(
   paise: number,
   numerator: number,
   denominator: number,
+  options: { cap?: boolean } = {},
 ): number {
   if (denominator <= 0) {
     return paise;
   }
-  const capped = Math.min(numerator, denominator);
-  if (capped <= 0) {
+  const used =
+    options.cap === false ? numerator : Math.min(numerator, denominator);
+  if (used <= 0) {
     return 0;
   }
-  return Number((BigInt(paise) * BigInt(capped)) / BigInt(denominator));
+  return Number((BigInt(paise) * BigInt(used)) / BigInt(denominator));
+}
+
+export function applyBps(paise: number, bps: number): number {
+  if (bps <= 0 || paise <= 0) {
+    return 0;
+  }
+  return Number((BigInt(paise) * BigInt(bps)) / BigInt(10_000));
 }

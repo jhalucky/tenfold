@@ -287,6 +287,65 @@ export function getDb(organizationId: string, client: PrismaLike) {
           data: scopedCreateData(organizationId, data),
         }),
     },
+    shift: {
+      findMany: (args: Prisma.ShiftFindManyArgs = {}) =>
+        client.shift.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.ShiftFindFirstArgs = {}) =>
+        client.shift.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      count: (args: Prisma.ShiftCountArgs = {}) =>
+        client.shift.count({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (data: Omit<Prisma.ShiftUncheckedCreateInput, "organizationId">) =>
+        client.shift.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      update: (
+        id: string,
+        data: Omit<Prisma.ShiftUncheckedUpdateManyInput, "organizationId">,
+      ) =>
+        client.shift.updateMany({
+          where: scopedWhere(organizationId, { id }),
+          data,
+        }),
+      delete: (id: string) =>
+        client.shift.deleteMany({
+          where: scopedWhere(organizationId, { id }),
+        }),
+    },
+    shiftAssignment: {
+      findMany: (args: Prisma.ShiftAssignmentFindManyArgs = {}) =>
+        client.shiftAssignment.findMany({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      findFirst: (args: Prisma.ShiftAssignmentFindFirstArgs = {}) =>
+        client.shiftAssignment.findFirst({
+          ...args,
+          where: scopedWhere(organizationId, args.where),
+        }),
+      create: (
+        data: Omit<Prisma.ShiftAssignmentUncheckedCreateInput, "organizationId">,
+      ) =>
+        client.shiftAssignment.create({
+          data: scopedCreateData(organizationId, data),
+        }),
+      update: (
+        id: string,
+        data: Omit<Prisma.ShiftAssignmentUncheckedUpdateManyInput, "organizationId">,
+      ) =>
+        client.shiftAssignment.updateMany({
+          where: scopedWhere(organizationId, { id }),
+          data,
+        }),
+    },
     auditLog: {
       findMany: (args: Prisma.AuditLogFindManyArgs = {}) =>
         client.auditLog.findMany({

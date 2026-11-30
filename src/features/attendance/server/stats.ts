@@ -1,12 +1,14 @@
 export type DayStatInput = {
   date: string;
   holidayName: string | null;
+  weekOff?: boolean;
   hasPunch: boolean;
 };
 
 export type AttendanceSlices = {
   present: number;
   holiday: number;
+  weekOff: number;
   absent: number;
   remaining: number;
 };
@@ -18,12 +20,17 @@ export function monthAttendanceSlices(
   const slices: AttendanceSlices = {
     present: 0,
     holiday: 0,
+    weekOff: 0,
     absent: 0,
     remaining: 0,
   };
   for (const day of days) {
     if (day.holidayName) {
       slices.holiday += 1;
+      continue;
+    }
+    if (day.weekOff) {
+      slices.weekOff += 1;
       continue;
     }
     if (day.date > todayKey) {

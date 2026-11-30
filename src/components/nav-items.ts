@@ -9,6 +9,7 @@ export const NAV_ITEMS = [
   },
   { href: "/employees", key: "employees", actions: ["employee:read"] },
   { href: "/holidays", key: "holidays", actions: ["holiday:read"] },
+  { href: "/shifts", key: "shifts", actions: ["shift:read"] },
   { href: "/payslips", key: "payslips", actions: ["payslip:read"] },
   { href: "/organization", key: "organization", actions: ["organization:read"] },
   { href: "/sites", key: "sites", actions: ["site:read"] },
@@ -19,6 +20,7 @@ export const NAV_ITEMS = [
     | "team"
     | "employees"
     | "holidays"
+    | "shifts"
     | "payslips"
     | "organization"
     | "sites";

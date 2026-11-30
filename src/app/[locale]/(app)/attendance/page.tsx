@@ -105,6 +105,12 @@ export default async function AttendancePage({
                 fill: "color-mix(in oklch, var(--foreground) 45%, var(--background))",
               },
               {
+                key: "weekOff",
+                label: t("weekOff"),
+                value: slices.weekOff,
+                fill: "color-mix(in oklch, var(--foreground) 30%, var(--background))",
+              },
+              {
                 key: "absent",
                 label: t("absent"),
                 value: slices.absent,
@@ -193,6 +199,10 @@ export default async function AttendancePage({
                           <span className="mt-0.5 block text-xs text-muted-foreground">
                             {day.holidayName}
                           </span>
+                        ) : day.kind === "week_off" ? (
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {t("weekOff")}
+                          </span>
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
@@ -208,6 +218,12 @@ export default async function AttendancePage({
                       <td className="px-4 py-3">
                         {day.hoursLabel}
                         {day.open ? ` ${t("ongoing")}` : ""}
+                        {day.lateMinutes > 0
+                          ? ` · ${t("lateMins", { count: day.lateMinutes })}`
+                          : ""}
+                        {day.overtimeMinutes > 0
+                          ? ` · ${t("otMins", { count: day.overtimeMinutes })}`
+                          : ""}
                       </td>
                     </tr>
                   );

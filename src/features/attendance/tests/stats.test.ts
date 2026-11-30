@@ -15,9 +15,23 @@ describe("monthAttendanceSlices", () => {
     expect(slices).toEqual({
       present: 1,
       holiday: 1,
+      weekOff: 0,
       absent: 1,
       remaining: 1,
     });
     expect(attendanceRate(slices)).toBe(50);
+  });
+
+  it("does not treat week-offs as absences", () => {
+    const slices = monthAttendanceSlices(
+      [
+        { date: "2026-11-01", holidayName: null, weekOff: true, hasPunch: false },
+        { date: "2026-11-02", holidayName: null, weekOff: false, hasPunch: true },
+      ],
+      "2026-11-02",
+    );
+    expect(slices.weekOff).toBe(1);
+    expect(slices.absent).toBe(0);
+    expect(attendanceRate(slices)).toBe(100);
   });
 });

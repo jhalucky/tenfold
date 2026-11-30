@@ -12,6 +12,11 @@ import { listTeams } from "@/features/organizations/server/organization-service"
 import { IssueResetForm } from "@/features/auth/components/issue-reset-form";
 import { SalaryForm, linesFromStructure } from "@/features/salary/components/salary-form";
 import { getCurrentSalaryStructure } from "@/features/salary/server/salary-service";
+import { AssignShiftForm } from "@/features/shifts/components/assign-shift-form";
+import {
+  getCurrentShiftAssignment,
+  listShifts,
+} from "@/features/shifts/server/shift-service";
 import { listSites } from "@/features/sites/server/site-service";
 import { formatDateOnly } from "@/lib/dates";
 import { getTenantDb } from "@/lib/db";
@@ -41,7 +46,13 @@ export default async function EmployeeDetailPage({
   const canManageSalary = can(user, "salary:manage", {
     organizationId: user.organizationId,
   });
-  const [employee, sites, teams, t, inviteT, pendingInvite, salaryT, organization] =
+  const canManageShift = can(user, "shift:manage", {
+    organizationId: user.organizationId,
+  });
+  const canReadShifts = can(user, "shift:read", {
+    organizationId: user.organizationId,
+  });
+  const [employee, sites, teams, t, inviteT, pendingInvite, salaryT, shiftT, organization] =
     await Promise.all([
     getEmployee(user, id),
     canReadSites ? listSites(user) : Promise.resolve([]),
@@ -50,10 +61,15 @@ export default async function EmployeeDetailPage({
     getTranslations("Invites"),
     canInvite ? getPendingInvite(user, id) : Promise.resolve(null),
     getTranslations("Salary"),
+    getTranslations("Shifts"),
     getTenantDb(user.organizationId).organization.findCurrent(),
   ]);
   const salary = canManageSalary
     ? await getCurrentSalaryStructure(user, id, new Date())
+    : null;
+  const shifts = canReadShifts ? await listShifts(user) : [];
+  const shiftAssignment = canManageShift
+    ? await getCurrentShiftAssignment(user, id, new Date())
     : null;
   if (!employee) {
     notFound();
@@ -136,6 +152,25 @@ export default async function EmployeeDetailPage({
           ))}
         </ul>
       </section>
+      {canManageShift ? (
+        <section className="flex flex-col gap-3 rounded-xl border border-border p-4">
+          <h2 className="text-lg font-medium">{shiftT("assignTitle")}</h2>
+          <p className="text-sm text-muted-foreground">{shiftT("assignHint")}</p>
+          <AssignShiftForm
+            employeeId={employee.id}
+            shifts={shifts.map((shift) => ({ id: shift.id, name: shift.name }))}
+            current={
+              shiftAssignment
+                ? {
+                    shiftId: shiftAssignment.shiftId,
+                    shiftName: shiftAssignment.shift.name,
+                    effectiveFrom: formatDateOnly(shiftAssignment.effectiveFrom),
+                  }
+                : undefined
+            }
+          />
+        </section>
+      ) : null}
       {canManageSalary ? (
         <section className="flex flex-col gap-3 rounded-xl border border-border p-4">
           <h2 className="text-lg font-medium">{salaryT("title")}</h2>

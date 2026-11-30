@@ -74,7 +74,15 @@ export default async function PayslipsPage({
           {slip.expectedHoursLabel
             ? ` · ${t("expected", { hours: slip.expectedHoursLabel })}`
             : ""}
+          {slip.shiftName ? ` · ${t("shift", { name: slip.shiftName })}` : ""}
         </p>
+        {slip.usedShiftCalendar ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t("late", { hours: slip.lateHoursLabel })} ·{" "}
+            {t("overtime", { hours: slip.overtimeHoursLabel })} ·{" "}
+            {t("weekOffs", { count: slip.weekOffDays })}
+          </p>
+        ) : null}
       </section>
       {slip.netLabel ? (
         <section className="rounded-2xl border border-border p-6">
@@ -90,7 +98,7 @@ export default async function PayslipsPage({
               {slip.lines.map((line) => (
                 <tr key={`${line.kind}-${line.name}`} className="border-t border-border">
                   <td className="py-3">
-                    {line.name}
+                    {line.name === "__overtime__" ? t("overtimeLine") : line.name}
                     <span className="ml-2 text-xs text-muted-foreground">
                       {line.kind === "EARNING" ? t("earning") : t("deduction")}
                     </span>

@@ -64,6 +64,8 @@ model Organization {
   invites           Invite[]
   salaryStructures  SalaryStructure[]
   salaryComponents  SalaryComponent[]
+  shifts            Shift[]
+  shiftAssignments  ShiftAssignment[]
   auditLogs         AuditLog[]
 
   @@map("organizations")
@@ -163,6 +165,7 @@ model Employee {
   punches           AttendancePunch[]
   invites           Invite[]
   salaryStructures  SalaryStructure[]
+  shiftAssignments  ShiftAssignment[]
 
   @@unique([organizationId, employeeCode])
   @@unique([id, organizationId])
@@ -305,6 +308,50 @@ model SalaryComponent {
   @@unique([id, organizationId])
   @@index([organizationId, structureId])
   @@map("salary_components")
+}
+
+// Rules are data: times, week-offs, grace, and OT multiplier live here — not in code.
+model Shift {
+  id                      String   @id @default(cuid())
+  organizationId          String   @map("organization_id")
+  name                    String
+  startMinutes            Int      @map("start_minutes")
+  endMinutes              Int      @map("end_minutes")
+  breakMinutes            Int      @default(0) @map("break_minutes")
+  lateGraceMinutes        Int      @default(0) @map("late_grace_minutes")
+  overtimeMultiplierBps   Int?     @map("overtime_multiplier_bps")
+  offDayCountsAsOvertime  Boolean  @default(true) @map("off_day_counts_as_overtime")
+  weekOffWeekdays         Int[]    @default([]) @map("week_off_weekdays")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignments  ShiftAssignment[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("shifts")
+}
+
+model ShiftAssignment {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  employeeId     String    @map("employee_id")
+  shiftId        String    @map("shift_id")
+  effectiveFrom  DateTime  @map("effective_from") @db.Date
+  effectiveTo    DateTime? @map("effective_to") @db.Date
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shift        Shift        @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@unique([id, organizationId])
+  @@index([organizationId, employeeId, effectiveFrom])
+  @@index([organizationId, shiftId])
+  @@map("shift_assignments")
 }
 
 model PasswordResetToken {

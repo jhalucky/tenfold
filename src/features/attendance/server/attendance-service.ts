@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import type { TenantUser } from "@/features/auth/server/session";
+import { annotateDay, type AssignmentWithShift } from "@/features/shifts/server/annotate";
 import { withAudit } from "@/lib/audit/with-audit";
 import { formatDateOnly, parseDateOnly } from "@/lib/dates";
 import { getTenantDb } from "@/lib/db";
@@ -199,6 +200,20 @@ export async function getPunchBoard(
   const holidayByDate = new Map(
     holidays.map((holiday) => [formatDateOnly(holiday.date), holiday.name]),
   );
+  const assignments = await db.shiftAssignment.findMany({
+    where: {
+      employeeId: employee.id,
+      effectiveFrom: { lt: parseDateOnly(
+        `${next.year}-${String(next.month).padStart(2, "0")}-01`,
+      ) },
+      OR: [
+        { effectiveTo: null },
+        { effectiveTo: { gt: parseDateOnly(keys[0] ?? `${year}-01-01`) } },
+      ],
+    },
+    include: { shift: true },
+    orderBy: { effectiveFrom: "asc" },
+  }) as unknown as AssignmentWithShift[];
   const todayKey = localDateKey(new Date(), timeZone);
   const now = new Date();
   const days = keys.map((date) => {
@@ -207,15 +222,31 @@ export async function getPunchBoard(
     const isToday = date === todayKey;
     const countable = isToday ? pairs : pairs.filter((pair) => pair.outAt);
     const hoursMs = countable.length === 0 ? 0 : workedMs(countable, now);
+    const holidayName = holidayByDate.get(date) ?? null;
+    const arrival = firstIn(pairs);
+    const rules = annotateDay(
+      date,
+      holidayName,
+      arrival,
+      Math.floor(hoursMs / 60_000),
+      assignments,
+      timeZone,
+    );
     return {
       date,
       isToday,
-      arrival: firstIn(pairs),
+      arrival,
       leaving: lastOut(pairs),
       hoursMs,
       hoursLabel: pairs.length === 0 ? "—" : formatHours(hoursMs),
       open: pairs.some((pair) => !pair.outAt),
-      holidayName: holidayByDate.get(date) ?? null,
+      holidayName,
+      kind: rules.kind,
+      scheduledMinutes: rules.scheduledMinutes,
+      lateMinutes: rules.lateMinutes,
+      overtimeMinutes: rules.overtimeMinutes,
+      shiftName: rules.shiftName,
+      overtimeMultiplierBps: rules.overtimeMultiplierBps,
     };
   });
   const todayPunches = byDay.get(todayKey) ?? [];
@@ -225,6 +256,7 @@ export async function getPunchBoard(
     days.map((day) => ({
       date: day.date,
       holidayName: day.holidayName,
+      weekOff: day.kind === "week_off",
       hasPunch: Boolean(day.arrival),
     })),
     todayKey,

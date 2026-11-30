@@ -48,6 +48,8 @@ describe("can", () => {
     expect(can(worker, "holiday:manage")).toBe(false);
     expect(can(worker, "invite:create")).toBe(false);
     expect(can(worker, "salary:manage")).toBe(false);
+    expect(can(worker, "shift:manage")).toBe(false);
+    expect(can(worker, "shift:read")).toBe(false);
   });
 
   it("lets HR and supervisors invite, not workers", () => {
