@@ -22,3 +22,14 @@ export function buildInviteUrl(token: string, locale: string): string {
   const base = (process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
   return `${base}/${locale}/invite/${encodeURIComponent(token)}`;
 }
+
+export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
+
+export function passwordResetExpiresAt(from = new Date()): Date {
+  return new Date(from.getTime() + PASSWORD_RESET_TTL_MS);
+}
+
+export function buildPasswordResetUrl(token: string, locale: string): string {
+  const base = (process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return `${base}/${locale}/reset-password/${encodeURIComponent(token)}`;
+}

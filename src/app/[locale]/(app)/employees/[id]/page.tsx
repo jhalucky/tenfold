@@ -9,6 +9,7 @@ import { getPendingInvite } from "@/features/invites/server/invite-service";
 import { assignableInviteRoles } from "@/features/invites/schema/invite";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { listTeams } from "@/features/organizations/server/organization-service";
+import { IssueResetForm } from "@/features/auth/components/issue-reset-form";
 import { SalaryForm, linesFromStructure } from "@/features/salary/components/salary-form";
 import { getCurrentSalaryStructure } from "@/features/salary/server/salary-service";
 import { listSites } from "@/features/sites/server/site-service";
@@ -103,6 +104,7 @@ export default async function EmployeeDetailPage({
       {canInvite ? (
         <section className="flex flex-col gap-3 rounded-xl border border-border p-4">
           <h2 className="text-lg font-medium">{inviteT("title")}</h2>
+          {employee.userId ? <IssueResetForm employeeId={employee.id} /> : null}
           <InviteForm
             employeeId={employee.id}
             email={employee.email}

@@ -27,12 +27,21 @@ export default async function HomePage({
         <main className="flex w-full max-w-md flex-col items-center gap-6 text-center">
           <BrandLogo className="h-12" />
           <p className="text-base leading-7 text-muted-foreground">{t("tagline")}</p>
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+          <div className="flex w-full flex-col gap-3">
             <Link href="/signup" className={cn(buttonVariants())}>
               {t("signUp")}
             </Link>
-            <Link href="/login" className={cn(buttonVariants({ variant: "outline" }))}>
-              {t("login")}
+            <Link
+              href="/login/organization"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              {t("orgLogin")}
+            </Link>
+            <Link
+              href="/login/employee"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              {t("employeeLogin")}
             </Link>
           </div>
           <nav className="flex items-center justify-center gap-3" aria-label="Language">

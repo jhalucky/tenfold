@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import type { TenantUser } from "@/features/auth/server/session";
+import type { MembershipRole } from "@/lib/permissions/can";
 import { withAudit } from "@/lib/audit/with-audit";
 import { parseDateOnly } from "@/lib/dates";
 import { getTenantDb, prisma } from "@/lib/db";
@@ -225,7 +226,7 @@ export async function getInvitePreview(token: string) {
 export async function acceptInvite(
   raw: AcceptInviteInput,
   ip: string | null,
-): Promise<{ email: string; password: string }> {
+): Promise<{ email: string; password: string; role: MembershipRole }> {
   const input = acceptInviteSchema.parse(raw);
   const tokenHash = hashInviteToken(input.token);
   const invite = await prisma.invite.findUnique({
@@ -290,5 +291,5 @@ export async function acceptInvite(
     },
   );
 
-  return { email, password: input.password };
+  return { email, password: input.password, role: invite.role };
 }

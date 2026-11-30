@@ -1,9 +1,8 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { authenticateCredentials } from "@/features/auth/server/authenticate";
 import { loginSchema } from "@/features/auth/schema/auth";
-import { prisma } from "@/lib/db/prisma";
 import type { MembershipRole } from "@/lib/permissions/can";
-import { verifyPassword } from "@/lib/password";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -16,35 +15,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        portal: { label: "Portal", type: "text" },
       },
       authorize: async (credentials) => {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) {
           return null;
         }
-        const email = parsed.data.email.toLowerCase();
-        const user = await prisma.user.findUnique({
-          where: { email },
-          include: { memberships: true },
-        });
-        if (!user) {
+        const result = await authenticateCredentials(
+          parsed.data.email,
+          parsed.data.password,
+          parsed.data.portal,
+        );
+        if (!result.ok) {
           return null;
         }
-        const valid = await verifyPassword(parsed.data.password, user.passwordHash);
-        if (!valid) {
-          return null;
-        }
-        const membership = user.memberships[0];
-        if (!membership) {
-          return null;
-        }
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          organizationId: membership.organizationId,
-          role: membership.role as MembershipRole,
-        };
+        return result.user;
       },
     }),
   ],

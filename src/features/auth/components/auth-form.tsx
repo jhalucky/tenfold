@@ -7,10 +7,13 @@ import { Field, inputClassName } from "@/components/field";
 import { PasswordField } from "@/components/password-field";
 import { Link } from "@/i18n/navigation";
 import {
+  forgotPasswordAction,
   loginAction,
+  resetPasswordAction,
   signUpAction,
   type AuthActionState,
 } from "../server/actions";
+import type { LoginPortal } from "../schema/auth";
 
 export function SignUpForm() {
   const t = useTranslations("Auth");
@@ -75,25 +78,28 @@ export function SignUpForm() {
       </Button>
       <p className="text-sm text-muted-foreground">
         {t("hasAccount")}{" "}
-        <Link href="/login" className="underline">
-          {t("login")}
+        <Link href="/login/organization" className="underline">
+          {t("orgLogin")}
         </Link>
       </p>
     </form>
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ portal }: { portal: LoginPortal }) {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const [state, action, pending] = useActionState<AuthActionState, FormData>(
     loginAction,
     undefined,
   );
+  const otherHref =
+    portal === "organization" ? "/login/employee" : "/login/organization";
 
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="portal" value={portal} />
       <Field label={t("email")} htmlFor="email">
         <input
           id="email"
@@ -115,12 +121,104 @@ export function LoginForm() {
       <Button type="submit" disabled={pending}>
         {t("login")}
       </Button>
-      <p className="text-sm text-muted-foreground">
-        {t("noAccount")}{" "}
-        <Link href="/signup" className="underline">
-          {t("signUp")}
+      <p className="text-sm">
+        <Link
+          href={`/forgot-password?portal=${portal}`}
+          className="underline"
+        >
+          {t("forgotPassword")}
         </Link>
       </p>
+      <p className="text-sm text-muted-foreground">
+        {portal === "organization" ? t("noAccount") : t("noEmployeeAccount")}{" "}
+        {portal === "organization" ? (
+          <Link href="/signup" className="underline">
+            {t("signUp")}
+          </Link>
+        ) : (
+          <span>{t("askHr")}</span>
+        )}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        <Link href={otherHref} className="underline">
+          {portal === "organization" ? t("employeeLogin") : t("orgLogin")}
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export function ForgotPasswordForm({ portal }: { portal: LoginPortal }) {
+  const t = useTranslations("Auth");
+  const locale = useLocale();
+  const [state, action, pending] = useActionState<AuthActionState, FormData>(
+    forgotPasswordAction,
+    undefined,
+  );
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="portal" value={portal} />
+      <Field label={t("email")} htmlFor="email">
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          className={inputClassName}
+        />
+      </Field>
+      {state?.error ? (
+        <p className="text-sm text-destructive">{state.error}</p>
+      ) : null}
+      {state?.success ? (
+        <p className="text-sm text-muted-foreground">{t("forgotSent")}</p>
+      ) : null}
+      <Button type="submit" disabled={pending}>
+        {t("sendReset")}
+      </Button>
+      <p className="text-sm text-muted-foreground">
+        <Link href={`/login/${portal}`} className="underline">
+          {t("backToLogin")}
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export function ResetPasswordForm({ token }: { token: string }) {
+  const t = useTranslations("Auth");
+  const [state, action, pending] = useActionState<AuthActionState, FormData>(
+    resetPasswordAction,
+    undefined,
+  );
+
+  if (state?.success === "organization" || state?.success === "employee") {
+    return (
+      <p className="text-sm">
+        {t("resetDone")}{" "}
+        <Link href={`/login/${state.success}`} className="underline">
+          {t("login")}
+        </Link>
+      </p>
+    );
+  }
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="token" value={token} />
+      <PasswordField
+        label={t("newPassword")}
+        autoComplete="new-password"
+      />
+      {state?.error ? (
+        <p className="text-sm text-destructive">{state.error}</p>
+      ) : null}
+      <Button type="submit" disabled={pending}>
+        {t("savePassword")}
+      </Button>
     </form>
   );
 }

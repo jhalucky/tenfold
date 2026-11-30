@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   buildInviteUrl,
+  buildPasswordResetUrl,
   createInviteToken,
   hashInviteToken,
   inviteExpiresAt,
   isInviteExpired,
+  passwordResetExpiresAt,
 } from "./token";
 
 describe("invite tokens", () => {
@@ -30,6 +32,20 @@ describe("invite tokens", () => {
   it("builds a locale path without putting the org id in the URL", () => {
     expect(buildInviteUrl("abc", "hi")).toBe(
       "http://localhost:3000/hi/invite/abc",
+    );
+    expect(buildPasswordResetUrl("abc", "en")).toBe(
+      "http://localhost:3000/en/reset-password/abc",
+    );
+  });
+
+  it("expires password reset tokens after one hour", () => {
+    const sent = new Date("2026-01-01T00:00:00.000Z");
+    const expires = passwordResetExpiresAt(sent);
+    expect(isInviteExpired(expires, new Date("2026-01-01T00:59:00.000Z"))).toBe(
+      false,
+    );
+    expect(isInviteExpired(expires, new Date("2026-01-01T01:00:01.000Z"))).toBe(
+      true,
     );
   });
 });
